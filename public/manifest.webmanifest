@@ -1,0 +1,37 @@
+{
+  "name": "Aven — Private Mental Healthcare",
+  "short_name": "Aven",
+  "description": "Connect with verified psychologists, counselors, and psychiatrists on your terms—online or at nearby clinics, with discreet privacy.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#F4F6FB",
+  "theme_color": "#2B6BF3",
+  "categories": ["health", "medical", "lifestyle"],
+  "icons": [
+    {
+      "src": "/aven-icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Talk to Someone Now",
+      "short_name": "Talk Now",
+      "url": "/?autostart=1"
+    },
+    {
+      "name": "Daily Check-In",
+      "short_name": "Check-In",
+      "url": "/?tab=wellbeing"
+    },
+    {
+      "name": "Immediate Crisis Support",
+      "short_name": "Crisis Help",
+      "url": "/?crisis=1"
+    }
+  ]
+}

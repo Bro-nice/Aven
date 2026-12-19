@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" role="img" aria-label="Aven logo">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="512" y2="512" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#EFF6FF"/>
+      <stop offset="55%" stop-color="#F5F3FF"/>
+      <stop offset="100%" stop-color="#ECFDF5"/>
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="118" fill="url(#bg)"/>
+  <g transform="translate(256 256)">
+    <circle cx="0" cy="-98" r="54" fill="#2B6BF3"/>
+    <circle cx="85" cy="-49" r="54" fill="#4F86F7"/>
+    <circle cx="85" cy="49" r="54" fill="#2B6BF3"/>
+    <circle cx="0" cy="98" r="54" fill="#22C59A"/>
+    <circle cx="-85" cy="49" r="54" fill="#4F86F7"/>
+    <circle cx="-85" cy="-49" r="54" fill="#2B6BF3"/>
+    <circle cx="0" cy="0" r="32" fill="#FFFFFF" opacity="0.92"/>
+  </g>
+</svg>

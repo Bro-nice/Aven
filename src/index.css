@@ -1,0 +1,81 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@layer base {
+  :root {
+    --font-sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    --font-serif: "Lora", Georgia, serif;
+    --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+  }
+
+  body {
+    font-family: var(--font-sans);
+  }
+
+  h1, h2, .font-display {
+    text-wrap: balance;
+  }
+}
+
+.font-serif-editorial {
+  font-family: var(--font-serif);
+}
+
+.font-mono-tabular {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Soft pastel ambient mist for Aven calm surfaces */
+.aven-pastel-mist,
+.mindlink-pastel-mist {
+  background: radial-gradient(circle at 12% 18%, rgba(219, 234, 254, 0.72) 0%, transparent 45%),
+              radial-gradient(circle at 86% 12%, rgba(252, 231, 243, 0.65) 0%, transparent 42%),
+              radial-gradient(circle at 50% 88%, rgba(209, 250, 229, 0.55) 0%, transparent 48%),
+              #F4F6FB;
+}
+
+.dark .aven-pastel-mist,
+.dark .mindlink-pastel-mist {
+  background: radial-gradient(circle at 15% 15%, rgba(30, 58, 138, 0.28) 0%, transparent 45%),
+              radial-gradient(circle at 85% 20%, rgba(88, 28, 135, 0.20) 0%, transparent 42%),
+              radial-gradient(circle at 50% 88%, rgba(6, 78, 59, 0.22) 0%, transparent 48%),
+              #0B1120;
+}
+
+.safe-pb {
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+/* Diagonal hatched unavailable block pattern */
+.calendar-hatch {
+  background-image: repeating-linear-gradient(
+    -45deg,
+    rgba(148, 163, 184, 0.14),
+    rgba(148, 163, 184, 0.14) 5px,
+    transparent 5px,
+    transparent 11px
+  );
+}
+
+.dark .calendar-hatch {
+  background-image: repeating-linear-gradient(
+    -45deg,
+    rgba(148, 163, 184, 0.10),
+    rgba(148, 163, 184, 0.10) 5px,
+    transparent 5px,
+    transparent 11px
+  );
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

@@ -1,0 +1,8 @@
+{
+  "name": "Aven",
+  "description": "You deserve to be heard. Getting help should be easier. A modern, accessible mental healthcare platform connecting young people and adults with verified professionals.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
