@@ -3,18 +3,25 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-    <title>Aven — You Deserve to Be Heard</title>
+    <title>Aven — Human-to-Human Mental Health Care & Verified Therapists</title>
     <meta
       name="description"
-      content="You deserve to be heard. Getting help should be easier. Connect with verified psychologists, counselors, and psychiatrists, track wellbeing, and access youth-friendly mental health support."
+      content="Connect directly with real, license-verified psychologists, counselors, and psychiatrists online or nearby. Transparent student pricing, youth safeguards, and private journals."
     />
-    <meta property="og:title" content="Aven — You Deserve to Be Heard" />
+    <meta property="og:title" content="Aven — Human-to-Human Mental Health Care & Verified Therapists" />
     <meta
       property="og:description"
-      content="Accessible, private, youth-friendly mental healthcare platform connecting patients with verified professionals."
+      content="Connect directly with real, license-verified psychologists, counselors, and psychiatrists online or nearby with clear pricing and privacy-first youth safeguards."
     />
+    <meta property="og:site_name" content="Aven" />
     <meta property="og:type" content="website" />
     <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Aven — Human-to-Human Mental Health Care & Verified Therapists" />
+    <meta
+      name="twitter:description"
+      content="Connect directly with real, license-verified psychologists, counselors, and psychiatrists online or nearby with clear pricing and privacy-first youth safeguards."
+    />
+    <meta name="robots" content="index, follow" />
     <meta name="theme-color" content="#2B6BF3" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="default" />
@@ -28,9 +35,40 @@
       href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Lora:ital,wght@0,500;0,600;1,400;1,500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
       rel="stylesheet"
     />
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": "Organization",
+            "name": "Aven",
+            "description": "Private mental health care coordination connecting individuals and families with license-verified psychologists, counselors, and psychiatrists."
+          },
+          {
+            "@type": "WebApplication",
+            "name": "Aven",
+            "applicationCategory": "HealthApplication",
+            "operatingSystem": "All",
+            "description": "Connect with license-verified psychologists, counselors, and psychiatrists online or nearby. Transparent student pricing, youth safeguards, and private wellbeing tools.",
+            "offers": {
+              "@type": "Offer",
+              "price": "0",
+              "priceCurrency": "USD"
+            }
+          }
+        ]
+      }
+    </script>
   </head>
   <body class="bg-[#F4F6FB] text-slate-900 dark:bg-[#0B1120] dark:text-slate-100 antialiased selection:bg-blue-600 selection:text-white">
     <div id="root"></div>
+    <noscript>
+      <main style="max-width:720px;margin:2rem auto;padding:1.5rem;font-family:system-ui,sans-serif;line-height:1.6;">
+        <h1>Aven — Private Mental Health Coordination for Individuals & Families</h1>
+        <p>Connect with license-verified psychologists, counselors, and psychiatrists online or at nearby clinics. Transparent student and sliding-scale pricing, youth safeguarding controls, and encrypted private journals.</p>
+        <p>Please enable JavaScript to book appointments, access private wellbeing reflections, and join secure consultations.</p>
+      </main>
+    </noscript>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

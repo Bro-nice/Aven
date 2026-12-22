@@ -4,13 +4,16 @@ import {
   BadgeCheck,
   Calendar as CalendarIcon,
   CheckCircle2,
+  ChevronDown,
   ChevronLeft,
   ChevronRight,
   Heart,
+  Lock,
   MapPin,
   Navigation,
+  RefreshCw,
   Search,
-  Sparkles,
+  SlidersHorizontal,
   Star,
   Video,
   X,
@@ -22,8 +25,10 @@ import type {
   ClinicLocation,
   ConsultationMode,
   PatientProfile,
+  PaymentQuote,
 } from '../lib/types';
 import { calculateSessionPrice, getAvailableSlotsForDate } from '../lib/booking';
+import { calculatePaymentBreakdown, formatCents } from '../lib/payments';
 import {
   formatFriendlyDate,
   formatFriendlyTime,
@@ -47,6 +52,14 @@ interface FindCareViewProps {
   initialClinicianId?: string | null;
   onClearInitialClinician: () => void;
   onToggleSaveClinician: (clinicianId: string) => Promise<void>;
+  onRequestPaymentQuote: (payload: {
+    clinicianId: string;
+    dateISO: string;
+    startTime: string;
+    durationMinutes: number;
+    mode: ConsultationMode;
+    useSlidingScale: boolean;
+  }) => Promise<{ ok: boolean; quote?: PaymentQuote; mode?: string; error?: string }>;
   onBookAppointment: (payload: {
     clinicianId: string;
     dateISO: string;
@@ -56,7 +69,9 @@ interface FindCareViewProps {
     type: 'urgent_support' | 'scheduled';
     reasonSummary: string;
     useSlidingScale: boolean;
-  }) => Promise<{ ok: boolean; error?: string; crisis?: boolean; guardianRequired?: boolean }>;
+    quote?: PaymentQuote;
+    idempotencyKey?: string;
+  }) => Promise<{ ok: boolean; receiptId?: string; error?: string; crisis?: boolean; guardianRequired?: boolean }>;
   onOpenCrisis: () => void;
   onOpenGuardianSetup: () => void;
 }
@@ -73,6 +88,7 @@ export const FindCareView: React.FC<FindCareViewProps> = ({
   initialClinicianId = null,
   onClearInitialClinician,
   onToggleSaveClinician,
+  onRequestPaymentQuote,
   onBookAppointment,
   onOpenCrisis,
   onOpenGuardianSetup,
@@ -105,6 +121,20 @@ export const FindCareView: React.FC<FindCareViewProps> = ({
   const [guardianBlocked, setGuardianBlocked] = useState(false);
   const [bookingSuccess, setBookingSuccess] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
+  const [lockedQuote, setLockedQuote] = useState<PaymentQuote | null>(null);
+  const [quoteMode, setQuoteMode] = useState<string>('escrow_sandbox');
+  const [quoteLoading, setQuoteLoading] = useState(false);
+  const [quoteError, setQuoteError] = useState<string | null>(null);
+  const [quoteNonce, setQuoteNonce] = useState(0);
+  const [attemptKey, setAttemptKey] = useState<string>('');
+
+  const createIdempotencyKey = () => {
+    try {
+      return `bk_${crypto.randomUUID()}`;
+    } catch {
+      return `bk_${Date.now()}_${Math.random().toString(36).slice(2, 12)}`;
+    }
+  };
 
   const dateWindow = useMemo(() => getUpcomingDates(dateWindowStart, 8), [dateWindowStart]);
 
@@ -187,6 +217,39 @@ export const FindCareView: React.FC<FindCareViewProps> = ({
     }
   }, [openSlots, selectedTime]);
 
+  useEffect(() => {
+    if (!activeClinician || !selectedTime) {
+      setLockedQuote(null);
+      setQuoteError(null);
+      return;
+    }
+    let cancelled = false;
+    setQuoteLoading(true);
+    setQuoteError(null);
+    setAttemptKey(createIdempotencyKey());
+    onRequestPaymentQuote({
+      clinicianId: activeClinician.id,
+      dateISO: selectedDate,
+      startTime: selectedTime,
+      durationMinutes: duration,
+      mode: bookingMode,
+      useSlidingScale,
+    }).then((res) => {
+      if (cancelled) return;
+      setQuoteLoading(false);
+      if (res.ok && res.quote) {
+        setLockedQuote(res.quote);
+        if (res.mode) setQuoteMode(res.mode);
+      } else {
+        setLockedQuote(null);
+        setQuoteError(res.error || 'Could not lock quote.');
+      }
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [activeClinician, selectedDate, selectedTime, duration, bookingMode, useSlidingScale, quoteNonce, onRequestPaymentQuote]);
+
   const handleOpenProfile = (c: Clinician) => {
     setActiveClinician(c);
     setBookingMode(c.modes.includes('online') ? 'online' : 'in-person');
@@ -196,6 +259,9 @@ export const FindCareView: React.FC<FindCareViewProps> = ({
     setGuardianBlocked(false);
     setBookingSuccess(null);
     setUseSlidingScale(false);
+    setLockedQuote(null);
+    setQuoteError(null);
+    setAttemptKey(createIdempotencyKey());
   };
 
   const handleConfirmBooking = async () => {
@@ -203,6 +269,8 @@ export const FindCareView: React.FC<FindCareViewProps> = ({
     setSubmitting(true);
     setBookingError(null);
     setGuardianBlocked(false);
+    const idempotencyKey = attemptKey || createIdempotencyKey();
+    if (!attemptKey) setAttemptKey(idempotencyKey);
     const res = await onBookAppointment({
       clinicianId: activeClinician.id,
       dateISO: selectedDate,
@@ -212,6 +280,8 @@ export const FindCareView: React.FC<FindCareViewProps> = ({
       type: availableNowOnly && activeClinician.availability.availableNow ? 'urgent_support' : 'scheduled',
       reasonSummary,
       useSlidingScale,
+      quote: lockedQuote || undefined,
+      idempotencyKey,
     });
     setSubmitting(false);
 
@@ -223,8 +293,9 @@ export const FindCareView: React.FC<FindCareViewProps> = ({
     }
 
     setReasonSummary('');
+    setAttemptKey(createIdempotencyKey());
     setBookingSuccess(
-      `Booked ${formatFriendlyDate(selectedDate)} at ${formatFriendlyTime(selectedTime)} with ${activeClinician.name}. View your receipt & room link in Appointments.`
+      `Booked ${formatFriendlyDate(selectedDate)} at ${formatFriendlyTime(selectedTime)} with ${activeClinician.name}${res.receiptId ? ` (Receipt ${res.receiptId})` : ''}. Funds are held safely in escrow until completion.`
     );
   };
 
@@ -431,7 +502,11 @@ export const FindCareView: React.FC<FindCareViewProps> = ({
                       <div className="flex items-center gap-2.5 min-w-0">
                         <img
                           src={clin.photoUrl}
-                          alt={clin.name}
+                          alt={`Portrait of ${clin.name}`}
+                          width={40}
+                          height={40}
+                          loading="lazy"
+                          decoding="async"
                           referrerPolicy="no-referrer"
                           className="w-10 h-10 rounded-full object-cover shrink-0"
                         />
@@ -470,96 +545,114 @@ export const FindCareView: React.FC<FindCareViewProps> = ({
                   placeholder="Search anxiety, CBT, Spanish..."
                   value={query}
                   onChange={(e) => setQuery(e.target.value)}
-                  className="w-full pl-9 pr-3 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/70 text-sm text-slate-900 dark:text-white"
+                  className="w-full min-h-[42px] pl-9 pr-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/80 dark:bg-slate-800/70 text-sm text-slate-900 dark:text-white transition-colors focus:bg-white dark:focus:bg-slate-900"
                 />
               </div>
 
-              <select
-                aria-label="Filter by specialization"
-                value={specialization}
-                onChange={(e) => setSpecialization(e.target.value)}
-                className="px-3 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/70 text-sm text-slate-900 dark:text-white"
-              >
-                <option value="All">All Specializations</option>
-                <option value="Anxiety">Anxiety</option>
-                <option value="Depression">Depression</option>
-                <option value="Academic Pressure">Academic Pressure</option>
-                <option value="Social Media">Social Media Distress</option>
-                <option value="Family">Family Conflict</option>
-                <option value="Self-Confidence">Self-Confidence</option>
-                <option value="Cyberbullying">Cyberbullying</option>
-                <option value="Sleep">Better Sleep</option>
-              </select>
+              <div className="relative">
+                <select
+                  aria-label="Filter by specialization"
+                  value={specialization}
+                  onChange={(e) => setSpecialization(e.target.value)}
+                  className="w-full min-h-[42px] appearance-none pl-3.5 pr-9 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/80 dark:bg-slate-800/70 text-sm text-slate-900 dark:text-white transition-colors hover:border-slate-300 dark:hover:border-slate-600 cursor-pointer"
+                >
+                  <option value="All">All Specializations</option>
+                  <option value="Anxiety">Anxiety</option>
+                  <option value="Depression">Depression</option>
+                  <option value="Academic Pressure">Academic Pressure</option>
+                  <option value="Social Media">Social Media Distress</option>
+                  <option value="Family">Family Conflict</option>
+                  <option value="Self-Confidence">Self-Confidence</option>
+                  <option value="Cyberbullying">Cyberbullying</option>
+                  <option value="Sleep">Better Sleep</option>
+                </select>
+                <ChevronDown className="w-4 h-4 text-slate-400 pointer-events-none absolute right-3 top-1/2 -translate-y-1/2" />
+              </div>
 
-              <select
-                aria-label="Filter by language"
-                value={language}
-                onChange={(e) => setLanguage(e.target.value)}
-                className="px-3 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/70 text-sm text-slate-900 dark:text-white"
-              >
-                <option value="All">All Languages</option>
-                <option value="English">English</option>
-                <option value="Spanish">Spanish</option>
-                <option value="Mandarin">Mandarin</option>
-                <option value="Tagalog">Tagalog</option>
-                <option value="Hindi">Hindi</option>
-                <option value="Russian">Russian</option>
-              </select>
+              <div className="relative">
+                <select
+                  aria-label="Filter by language"
+                  value={language}
+                  onChange={(e) => setLanguage(e.target.value)}
+                  className="w-full min-h-[42px] appearance-none pl-3.5 pr-9 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/80 dark:bg-slate-800/70 text-sm text-slate-900 dark:text-white transition-colors hover:border-slate-300 dark:hover:border-slate-600 cursor-pointer"
+                >
+                  <option value="All">All Languages</option>
+                  <option value="English">English</option>
+                  <option value="Spanish">Spanish</option>
+                  <option value="Mandarin">Mandarin</option>
+                  <option value="Tagalog">Tagalog</option>
+                  <option value="Hindi">Hindi</option>
+                  <option value="Russian">Russian</option>
+                </select>
+                <ChevronDown className="w-4 h-4 text-slate-400 pointer-events-none absolute right-3 top-1/2 -translate-y-1/2" />
+              </div>
 
-              <select
-                aria-label="Filter by consultation mode"
-                value={modeFilter}
-                onChange={(e) => setModeFilter(e.target.value as 'any' | ConsultationMode)}
-                className="px-3 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/70 text-sm text-slate-900 dark:text-white"
-              >
-                <option value="any">Online & In-Person</option>
-                <option value="online">Online Video/Audio Only</option>
-                <option value="in-person">In-Person Clinic</option>
-              </select>
+              <div className="relative">
+                <select
+                  aria-label="Filter by consultation mode"
+                  value={modeFilter}
+                  onChange={(e) => setModeFilter(e.target.value as 'any' | ConsultationMode)}
+                  className="w-full min-h-[42px] appearance-none pl-3.5 pr-9 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/80 dark:bg-slate-800/70 text-sm text-slate-900 dark:text-white transition-colors hover:border-slate-300 dark:hover:border-slate-600 cursor-pointer"
+                >
+                  <option value="any">Online & In-Person</option>
+                  <option value="online">Online Video/Audio Only</option>
+                  <option value="in-person">In-Person Clinic</option>
+                </select>
+                <ChevronDown className="w-4 h-4 text-slate-400 pointer-events-none absolute right-3 top-1/2 -translate-y-1/2" />
+              </div>
             </div>
 
-            <div className="flex flex-wrap items-center justify-between gap-3 pt-1 border-t border-slate-100 dark:border-slate-800">
+            <div className="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-slate-100 dark:border-slate-800">
               <div className="flex flex-wrap items-center gap-2">
-                <select
-                  aria-label="Filter by gender preference"
-                  value={gender}
-                  onChange={(e) => setGender(e.target.value as 'any' | 'Female' | 'Male')}
-                  className="px-3 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs font-medium text-slate-700 dark:text-slate-200"
-                >
-                  <option value="any">Any Gender</option>
-                  <option value="Female">Female</option>
-                  <option value="Male">Male</option>
-                </select>
+                <div className="relative">
+                  <select
+                    aria-label="Filter by gender preference"
+                    value={gender}
+                    onChange={(e) => setGender(e.target.value as 'any' | 'Female' | 'Male')}
+                    className="min-h-[38px] appearance-none pl-3.5 pr-8 py-1.5 rounded-full border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs font-medium text-slate-700 dark:text-slate-200 hover:border-slate-300 dark:hover:border-slate-600 cursor-pointer transition-colors"
+                  >
+                    <option value="any">Any Gender</option>
+                    <option value="Female">Female</option>
+                    <option value="Male">Male</option>
+                  </select>
+                  <ChevronDown className="w-3.5 h-3.5 text-slate-400 pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2" />
+                </div>
 
-                <select
-                  aria-label="Filter by age group expertise"
-                  value={ageGroupFilter}
-                  onChange={(e) => setAgeGroupFilter(e.target.value as 'all' | AgeGroup)}
-                  className="px-3 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs font-medium text-slate-700 dark:text-slate-200"
-                >
-                  <option value="all">All Age Groups</option>
-                  <option value="13-15">Ages 13–15</option>
-                  <option value="16-17">Ages 16–17</option>
-                  <option value="18-24">Ages 18–24</option>
-                  <option value="25+">Ages 25+</option>
-                </select>
+                <div className="relative">
+                  <select
+                    aria-label="Filter by age group expertise"
+                    value={ageGroupFilter}
+                    onChange={(e) => setAgeGroupFilter(e.target.value as 'all' | AgeGroup)}
+                    className="min-h-[38px] appearance-none pl-3.5 pr-8 py-1.5 rounded-full border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs font-medium text-slate-700 dark:text-slate-200 hover:border-slate-300 dark:hover:border-slate-600 cursor-pointer transition-colors"
+                  >
+                    <option value="all">All Age Groups</option>
+                    <option value="13-15">Ages 13–15</option>
+                    <option value="16-17">Ages 16–17</option>
+                    <option value="18-24">Ages 18–24</option>
+                    <option value="25+">Ages 25+</option>
+                  </select>
+                  <ChevronDown className="w-3.5 h-3.5 text-slate-400 pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2" />
+                </div>
 
-                <select
-                  aria-label="Filter by therapeutic approach"
-                  value={approach}
-                  onChange={(e) => setApproach(e.target.value)}
-                  className="px-3 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs font-medium text-slate-700 dark:text-slate-200"
-                >
-                  <option value="All">All Approaches</option>
-                  <option value="CBT">CBT</option>
-                  <option value="ACT">ACT</option>
-                  <option value="Mindfulness">Mindfulness-Based</option>
-                  <option value="Person-Centered">Person-Centered</option>
-                  <option value="Systemic">Systemic Family</option>
-                </select>
+                <div className="relative">
+                  <select
+                    aria-label="Filter by therapeutic approach"
+                    value={approach}
+                    onChange={(e) => setApproach(e.target.value)}
+                    className="min-h-[38px] appearance-none pl-3.5 pr-8 py-1.5 rounded-full border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs font-medium text-slate-700 dark:text-slate-200 hover:border-slate-300 dark:hover:border-slate-600 cursor-pointer transition-colors"
+                  >
+                    <option value="All">All Approaches</option>
+                    <option value="CBT">CBT</option>
+                    <option value="ACT">ACT</option>
+                    <option value="Mindfulness">Mindfulness-Based</option>
+                    <option value="Person-Centered">Person-Centered</option>
+                    <option value="Systemic">Systemic Family</option>
+                  </select>
+                  <ChevronDown className="w-3.5 h-3.5 text-slate-400 pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2" />
+                </div>
 
-                <label className="flex items-center gap-2 text-xs text-slate-600 dark:text-slate-300 px-2">
-                  <span className="font-mono-tabular">Max ${maxPrice}</span>
+                <label className="flex items-center gap-2 text-xs text-slate-600 dark:text-slate-300 px-2.5 min-h-[38px]">
+                  <span className="font-mono-tabular font-medium">Max ${maxPrice}</span>
                   <input
                     type="range"
                     min={20}
@@ -575,46 +668,54 @@ export const FindCareView: React.FC<FindCareViewProps> = ({
               <button
                 type="button"
                 onClick={() => setUseAssistantMatch((v) => !v)}
-                className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold border transition-colors ${
+                className={`inline-flex items-center gap-1.5 min-h-[38px] px-4 py-1.5 rounded-full text-xs font-semibold border transition-colors ${
                   useAssistantMatch
                     ? 'bg-blue-50 dark:bg-blue-950/50 border-[#2B6BF3]/40 text-[#2B6BF3] dark:text-blue-300'
                     : 'bg-white dark:bg-slate-800 border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300'
                 }`}
               >
-                <Sparkles className="w-3.5 h-3.5" />
-                Smart Fit Matching {useAssistantMatch ? 'On' : 'Off'}
+                <SlidersHorizontal className="w-3.5 h-3.5" />
+                My Topics Filter {useAssistantMatch ? 'On' : 'Off'}
               </button>
             </div>
           </div>
 
           {/* Clinician Cards Grid */}
           {matched.length === 0 ? (
-            <div className="rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-10 text-center space-y-3">
+            <div
+              role="status"
+              aria-live="polite"
+              className="rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-10 text-center space-y-3"
+            >
               <p className="text-base font-bold text-slate-900 dark:text-white">
                 No verified clinicians match those exact filters right now.
               </p>
               <p className="text-sm text-slate-500 dark:text-slate-400 max-w-md mx-auto">
-                We never fake live availability. Try showing scheduled future appointments or widening your budget or language filter.
+                We never fake live availability. Try showing scheduled future appointments or widening your budget, mode, or language filter.
               </p>
-              <div className="flex items-center justify-center gap-3 pt-2">
+              <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
                 <button
                   type="button"
                   onClick={() => {
                     setAvailableNowOnly(false);
+                    setSavedOnly(false);
                     setQuery('');
                     setSpecialization('All');
                     setLanguage('All');
                     setGender('any');
+                    setModeFilter('any');
+                    setAgeGroupFilter('all');
+                    setApproach('All');
                     setMaxPrice(150);
                   }}
-                  className="px-4 py-2.5 rounded-xl bg-[#2B6BF3] text-white text-xs font-semibold"
+                  className="btn-primary min-h-[44px] text-xs"
                 >
                   Show Next Available Appointments
                 </button>
                 <button
                   type="button"
                   onClick={onOpenCrisis}
-                  className="px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 text-xs font-semibold text-slate-700 dark:text-slate-200"
+                  className="btn-secondary min-h-[44px] text-xs"
                 >
                   Immediate Support Resources
                 </button>
@@ -629,22 +730,26 @@ export const FindCareView: React.FC<FindCareViewProps> = ({
                 return (
                   <article
                     key={clinician.id}
-                    className="rounded-3xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 p-6 shadow-[0_4px_24px_rgba(15,23,42,0.04)] flex flex-col justify-between gap-4"
+                    className="rounded-[2rem] bg-white dark:bg-slate-900 border border-slate-200/75 dark:border-slate-800/90 p-6 aven-card aven-card-interactive flex flex-col gap-4"
                   >
                     <div className="space-y-4">
                       <div className="flex items-start justify-between gap-3">
-                        <div className="flex items-center gap-3.5">
+                        <div className="flex items-center gap-4">
                           <img
                             src={clinician.photoUrl}
-                            alt={clinician.name}
+                            alt={`Portrait of ${clinician.name}, ${clinician.category}`}
+                            width={64}
+                            height={64}
+                            loading="lazy"
+                            decoding="async"
                             referrerPolicy="no-referrer"
-                            className="w-16 h-16 rounded-full object-cover bg-slate-100 shrink-0 ring-2 ring-slate-100 dark:ring-slate-800"
+                            className="w-16 h-16 rounded-full object-cover bg-slate-100 shrink-0 portrait-halo"
                           />
                           <div>
                             <h3 className="text-base font-bold text-slate-900 dark:text-white leading-snug">
                               {clinician.name}
                             </h3>
-                            <p className="text-xs font-medium text-[#2B6BF3] flex items-center gap-1 mt-0.5">
+                            <p className="text-xs font-semibold text-[#2B6BF3] flex items-center gap-1 mt-0.5">
                               <BadgeCheck className="w-3.5 h-3.5 shrink-0" />
                               {clinician.category}
                             </p>
@@ -658,15 +763,15 @@ export const FindCareView: React.FC<FindCareViewProps> = ({
                           type="button"
                           onClick={() => onToggleSaveClinician(clinician.id)}
                           aria-label={`${isSaved ? 'Remove' : 'Save'} ${clinician.name}`}
-                          className="min-h-[36px] min-w-[36px] rounded-full flex items-center justify-center text-slate-400 hover:text-rose-500 transition-colors"
+                          className="min-h-[36px] min-w-[36px] rounded-full flex items-center justify-center text-slate-400 hover:text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-950/30 transition-colors"
                         >
                           <Heart className={`w-4 h-4 ${isSaved ? 'fill-rose-500 text-rose-500' : ''}`} />
                         </button>
                       </div>
 
                       {useAssistantMatch && matchReasons.length > 0 && (
-                        <div className="rounded-xl bg-blue-50/70 dark:bg-blue-950/30 px-3 py-2 text-xs text-slate-700 dark:text-blue-200">
-                          <span className="font-semibold text-[#2B6BF3] dark:text-blue-300">Why matched: </span>
+                        <div className="rounded-xl bg-slate-50/90 dark:bg-blue-950/25 border border-slate-100 dark:border-blue-900/40 px-3 py-2 text-[11px] leading-snug text-slate-600 dark:text-blue-200">
+                          <span className="font-semibold text-[#2B6BF3] dark:text-blue-300">Good fit: </span>
                           {matchReasons.join(' · ')}
                         </div>
                       )}
@@ -675,13 +780,13 @@ export const FindCareView: React.FC<FindCareViewProps> = ({
                         {clinician.bio}
                       </p>
 
-                      {/* Outlined Language & Specialization Tags matching Screenshot 3 */}
+                      {/* Outlined Language & Specialization Tags */}
                       <div className="space-y-2">
                         <div className="flex flex-wrap gap-1.5">
                           {clinician.languages.map((lang) => (
                             <span
                               key={lang}
-                              className="px-2.5 py-0.5 rounded-full border border-[#2B6BF3]/45 text-[#2B6BF3] dark:text-blue-300 text-[11px] font-medium"
+                              className="px-3 py-1 rounded-full border border-[#2B6BF3]/40 text-[#2B6BF3] dark:text-blue-300 text-[11px] font-medium"
                             >
                               {lang}
                             </span>
@@ -691,7 +796,7 @@ export const FindCareView: React.FC<FindCareViewProps> = ({
                           {clinician.specializations.slice(0, 3).map((spec) => (
                             <span
                               key={spec}
-                              className="px-2.5 py-0.5 rounded-full border border-emerald-400/70 text-emerald-700 dark:text-emerald-300 text-[11px] font-medium"
+                              className="px-3 py-1 rounded-full border border-emerald-400/65 text-emerald-700 dark:text-emerald-300 text-[11px] font-medium"
                             >
                               {spec}
                             </span>
@@ -700,15 +805,15 @@ export const FindCareView: React.FC<FindCareViewProps> = ({
                       </div>
                     </div>
 
-                    <div className="pt-3 border-t border-slate-100 dark:border-slate-800 space-y-3">
-                      <div className="flex items-center justify-between text-xs">
+                    <div className="mt-auto pt-4 border-t border-slate-100 dark:border-slate-800 space-y-3">
+                      <div className="flex items-end justify-between text-xs gap-2">
                         <div>
                           <span className="text-lg font-bold text-slate-900 dark:text-white font-mono-tabular">
                             ${price.finalPrice}
                           </span>
                           <span className="text-slate-500 dark:text-slate-400"> / session</span>
                           {clinician.offersSlidingScale && (
-                            <span className="block text-[11px] text-emerald-600 dark:text-emerald-400">
+                            <span className="block text-[11px] text-emerald-600 dark:text-emerald-400 mt-0.5">
                               Sliding scale from ${clinician.slidingScaleMin}
                             </span>
                           )}
@@ -720,7 +825,7 @@ export const FindCareView: React.FC<FindCareViewProps> = ({
                               ? `Ready (~${clinician.availability.expectedResponseMinutes}m)`
                               : 'By Appointment'}
                           </span>
-                          <span className="block text-[11px] text-slate-400">
+                          <span className="block text-[11px] text-slate-400 mt-0.5">
                             {clinician.modes.join(' & ')}
                           </span>
                         </div>
@@ -729,9 +834,9 @@ export const FindCareView: React.FC<FindCareViewProps> = ({
                       <button
                         type="button"
                         onClick={() => handleOpenProfile(clinician)}
-                        className="w-full py-2.5 rounded-2xl bg-[#2B6BF3] hover:bg-blue-700 text-white text-sm font-semibold transition-colors"
+                        className="w-full min-h-[44px] py-2.5 rounded-full bg-[#2B6BF3] hover:bg-blue-700 text-white text-sm font-semibold shadow-sm transition-colors"
                       >
-                        View Profile & Book
+                        View Profile &amp; Book
                       </button>
                     </div>
                   </article>
@@ -773,7 +878,10 @@ export const FindCareView: React.FC<FindCareViewProps> = ({
                   <div className="mx-auto w-28 h-28 rounded-full p-1 bg-white dark:bg-slate-800 shadow-md">
                     <img
                       src={activeClinician.photoUrl}
-                      alt={activeClinician.name}
+                      alt={`Portrait of ${activeClinician.name}`}
+                      width={80}
+                      height={80}
+                      decoding="async"
                       referrerPolicy="no-referrer"
                       className="w-full h-full rounded-full object-cover"
                     />
@@ -1021,25 +1129,96 @@ export const FindCareView: React.FC<FindCareViewProps> = ({
                 )}
 
                 {(() => {
-                  const breakdown = calculateSessionPrice(
+                  const localBreakdown = calculatePaymentBreakdown(
                     activeClinician,
                     patient.studentEligible,
                     useSlidingScale
                   );
+                  const activeBase = lockedQuote?.baseFeeCents ?? localBreakdown.baseFeeCents;
+                  const activeDiscount = lockedQuote?.discountCents ?? localBreakdown.discountCents;
+                  const activePlatformFee = lockedQuote?.platformFeeCents ?? localBreakdown.platformFeeCents;
+                  const activeClinicianPayout = lockedQuote?.clinicianPayoutCents ?? localBreakdown.clinicianPayoutCents;
+                  const activeTotal = lockedQuote?.totalDueCents ?? localBreakdown.totalDueCents;
+                  const activeTier = lockedQuote?.rateTier ?? localBreakdown.rateTier;
+                  const expiresTime = lockedQuote
+                    ? new Date(lockedQuote.expiresAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+                    : null;
+
                   return (
-                    <div className="space-y-2">
+                    <div className="space-y-3">
+                      <div className="rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/80 dark:border-slate-700/80 p-4 space-y-2 text-xs">
+                        <div className="flex items-center justify-between">
+                          <span className="font-semibold text-slate-800 dark:text-slate-100 inline-flex items-center gap-1.5">
+                            <Lock className="w-3.5 h-3.5 text-emerald-600" />
+                            Escrow Checkout Summary
+                          </span>
+                          <button
+                            type="button"
+                            disabled={quoteLoading || !selectedTime}
+                            onClick={() => setQuoteNonce((n) => n + 1)}
+                            className="inline-flex items-center gap-1 text-[11px] font-medium text-[#2B6BF3] hover:underline disabled:opacity-50"
+                          >
+                            <RefreshCw className={`w-3 h-3 ${quoteLoading ? 'animate-spin' : ''}`} />
+                            {lockedQuote ? `Locked till ${expiresTime}` : 'Refresh quote'}
+                          </button>
+                        </div>
+
+                        <div className="space-y-1 pt-1 text-slate-600 dark:text-slate-300 font-mono-tabular">
+                          <div className="flex justify-between">
+                            <span>Standard consultation fee</span>
+                            <span>{formatCents(activeBase)}</span>
+                          </div>
+                          {activeDiscount > 0 && (
+                            <div className="flex justify-between text-emerald-700 dark:text-emerald-400">
+                              <span>
+                                {activeTier === 'sliding_scale'
+                                  ? 'Sliding-scale community subsidy'
+                                  : 'Student & youth discount'}
+                              </span>
+                              <span>−{formatCents(activeDiscount)}</span>
+                            </div>
+                          )}
+                          <div className="flex justify-between">
+                            <span>Platform fee ({activeTier === 'standard' ? '10%' : '0% waived'})</span>
+                            <span>{formatCents(activePlatformFee)}</span>
+                          </div>
+                          <div className="flex justify-between text-[11px] text-slate-500 dark:text-slate-400">
+                            <span>Clinician receives on completion</span>
+                            <span>{formatCents(activeClinicianPayout)}</span>
+                          </div>
+                          <div className="flex justify-between font-bold text-slate-900 dark:text-white border-t border-slate-200 dark:border-slate-700 pt-2 mt-1 text-sm">
+                            <span>Total held in escrow</span>
+                            <span>{formatCents(activeTotal)}</span>
+                          </div>
+                        </div>
+
+                        {quoteError && (
+                          <p className="text-[11px] text-rose-600 dark:text-rose-400">{quoteError}</p>
+                        )}
+                        <p className="text-[11px] text-slate-500 dark:text-slate-400">
+                          {quoteMode === 'stripe_configured'
+                            ? 'Protected server-side pricing with duplicate-charge prevention.'
+                            : 'Escrow preview ledger — no card details are collected here. Duplicate-charge protection and signed price quotes are active.'}
+                        </p>
+                      </div>
+
+                      {!selectedTime && (
+                        <p role="alert" className="text-xs text-amber-800 dark:text-amber-300 text-center">
+                          Select an open date and time slot above to lock your price quote.
+                        </p>
+                      )}
                       <button
                         type="button"
-                        disabled={!selectedTime || submitting}
+                        disabled={!selectedTime || submitting || quoteLoading}
                         onClick={handleConfirmBooking}
-                        className="w-full py-3.5 rounded-2xl bg-[#2B6BF3] hover:bg-blue-700 disabled:opacity-50 text-white text-sm font-semibold shadow-sm transition-colors"
+                        className="w-full min-h-[48px] py-3 rounded-2xl bg-[#2B6BF3] hover:bg-blue-700 disabled:opacity-50 text-white text-sm font-semibold shadow-sm transition-colors"
                       >
                         {submitting
-                          ? 'Confirming...'
-                          : `Book Now · $${breakdown.finalPrice} (${breakdown.label})`}
+                          ? 'Securing Escrow Booking...'
+                          : `Reserve Session — Hold ${formatCents(activeTotal)}`}
                       </button>
                       <p className="text-[11px] text-slate-500 dark:text-slate-400 text-center">
-                        {breakdown.refundPolicy}
+                        {localBreakdown.refundPolicy}
                       </p>
                     </div>
                   );

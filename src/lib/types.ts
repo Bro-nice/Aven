@@ -121,7 +121,8 @@ export interface Appointment {
   reasonSummary: string;
   pricePaid: number;
   studentDiscountApplied: boolean;
-  paymentStatus: 'paid_escrow' | 'refunded' | 'sliding_scale_subsidized';
+  paymentStatus: 'paid_escrow' | 'partially_refunded' | 'refunded' | 'sliding_scale_subsidized' | 'captured_to_clinician';
+  paymentTransactionId?: string;
   refundPolicyNote: string;
   receiptId: string;
   colorTone: 'blue' | 'mint' | 'lavender' | 'rose' | 'amber';
@@ -129,15 +130,80 @@ export interface Appointment {
   updatedAt: string;
 }
 
-export interface DayScoreResult {
-  score: number;
-  emoji: string;
-  title: string;
-  summary: string;
-  strength: string;
-  improvements: string[];
-  tomorrow_challenge: string;
-  encouragement: string;
+export type PaymentRateTier = 'standard' | 'student' | 'sliding_scale';
+
+export type PaymentLedgerStatus =
+  | 'held_in_escrow'
+  | 'captured_to_clinician'
+  | 'partially_refunded'
+  | 'refunded'
+  | 'sliding_scale_subsidized'
+  | 'disputed';
+
+export interface PaymentLedgerEvent {
+  id: string;
+  timestamp: string;
+  type:
+    | 'quoted'
+    | 'authorized'
+    | 'escrow_held'
+    | 'payout_released'
+    | 'partial_refund'
+    | 'full_refund'
+    | 'dispute_opened'
+    | 'webhook_received';
+  amountCents: number;
+  actorRole: UserRole | 'system';
+  note: string;
+}
+
+export interface PaymentTransaction {
+  id: string;
+  receiptId: string;
+  appointmentId: string;
+  patientId: string;
+  clinicianId: string;
+  clinicianName: string;
+  currency: 'USD';
+  rateTier: PaymentRateTier;
+  baseFeeCents: number;
+  discountCents: number;
+  subsidyCents: number;
+  platformFeeCents: number;
+  clinicianPayoutCents: number;
+  grossPaidCents: number;
+  refundedCents: number;
+  netRetainedCents: number;
+  status: PaymentLedgerStatus;
+  provider: 'aven_escrow_sandbox' | 'stripe';
+  idempotencyKey?: string;
+  quoteId?: string;
+  integrityDigest: string;
+  refundPolicySummary: string;
+  refundReason?: string;
+  events: PaymentLedgerEvent[];
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface PaymentQuote {
+  quoteId: string;
+  clinicianId: string;
+  dateISO: string;
+  startTime: string;
+  durationMinutes: number;
+  mode: ConsultationMode;
+  rateTier: PaymentRateTier;
+  currency: 'USD';
+  baseFeeCents: number;
+  discountCents: number;
+  subsidyCents: number;
+  platformFeeCents: number;
+  clinicianPayoutCents: number;
+  totalDueCents: number;
+  refundPolicy: string;
+  expiresAt: number;
+  signature: string;
 }
 
 export interface JournalEntry {
@@ -146,12 +212,10 @@ export interface JournalEntry {
   dateISO: string;
   moodLabel: 'Happy' | 'Grateful' | 'Calm' | 'Anxious' | 'Tired' | 'Overwhelmed' | 'Reflective';
   moodEmoji: string;
-  moodScoreVisual: number; // 1..5 non-diagnostic reflection scale
+  moodScoreVisual: number; // 1..5 personal reflection scale
   promptUsed: string;
   content: string;
   sharedWithClinician: boolean;
-  dayScore?: DayScoreResult;
-  challengeCompleted?: boolean;
   createdAt: string;
 }
 
@@ -206,7 +270,7 @@ export interface AuditLogEntry {
   actorRole: UserRole;
   actorId: string;
   action: string;
-  resourceType: 'clinical_record' | 'appointment' | 'journal' | 'care_plan' | 'auth';
+  resourceType: 'clinical_record' | 'appointment' | 'journal' | 'care_plan' | 'auth' | 'payment';
   resourceId: string;
   allowed: boolean;
   reason: string;

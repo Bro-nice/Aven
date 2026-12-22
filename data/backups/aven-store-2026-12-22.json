@@ -1,0 +1,1119 @@
+{
+  "patient": {
+    "id": "patient_chloe",
+    "displayName": "Chloe Brooke",
+    "preferredPronouns": "she/they",
+    "ageGroup": "18-24",
+    "country": "United States",
+    "city": "Seattle",
+    "preferredLanguage": "English",
+    "preferredMode": "online",
+    "concerns": [
+      "Anxiety",
+      "Academic Pressure",
+      "Social Media Distress",
+      "Better Sleep"
+    ],
+    "accessibilityNeeds": [
+      "Live captions during video",
+      "Discreet notifications"
+    ],
+    "studentEligible": true,
+    "discreetNotifications": true,
+    "guardianConsentStatus": "not_required",
+    "privacyAcknowledgedAt": "2026-12-19T09:37:11.197Z",
+    "onboardingCompleted": true
+  },
+  "clinicians": [
+    {
+      "id": "clin_maya_lin",
+      "name": "Dr. Maya Lin, RPsy",
+      "credentials": "PsyD, Licensed Clinical Psychologist",
+      "category": "Clinical Psychologist",
+      "scopeNote": "Provides psychological assessment, evidence-based psychotherapy (CBT/ACT), and personalized care plans. Does not prescribe medication.",
+      "licenseNumber": "PSY-WA-88412",
+      "licensingBody": "State Board of Psychology",
+      "verificationStatus": "verified",
+      "photoUrl": "/src/assets/images/clinician_maya_lin_1797615034310.webp",
+      "gender": "Female",
+      "experienceYears": 8,
+      "languages": [
+        "English",
+        "Mandarin",
+        "Tagalog"
+      ],
+      "specializations": [
+        "Anxiety",
+        "Social Media Distress",
+        "Better Sleep",
+        "Academic Pressure"
+      ],
+      "ageGroupsServed": [
+        "13-15",
+        "16-17",
+        "18-24",
+        "25+"
+      ],
+      "approaches": [
+        "CBT",
+        "ACT",
+        "Mindfulness-Based"
+      ],
+      "modes": [
+        "online",
+        "in-person"
+      ],
+      "clinicId": "clinic_1",
+      "city": "Seattle",
+      "priceStandard": 85,
+      "priceStudent": 45,
+      "offersSlidingScale": true,
+      "slidingScaleMin": 25,
+      "sessionsCompleted": 316,
+      "bio": "I specialize in helping teenagers, college students, and young adults navigate perfectionism, social comparison, sleep struggles, and everyday anxiety in a warm, collaborative space.",
+      "availability": {
+        "availableNow": true,
+        "expectedResponseMinutes": 5,
+        "workingDays": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "startHour": 9,
+        "endHour": 18,
+        "breakStartHour": 13,
+        "breakEndHour": 14,
+        "blockedDates": [],
+        "sessionDurations": [
+          30,
+          50
+        ]
+      },
+      "reviews": [
+        {
+          "id": "rev_1",
+          "authorAlias": "Verified Youth Client",
+          "verifiedSession": true,
+          "date": "2026-12-04",
+          "rating": 5,
+          "comment": "Made me feel completely heard on my first-ever therapy session without making it intimidating."
+        },
+        {
+          "id": "rev_2",
+          "authorAlias": "Verified University Student",
+          "verifiedSession": true,
+          "date": "2026-11-21",
+          "rating": 5,
+          "comment": "Practical tools for exam panic and late-night doomscrolling that actually fit my schedule."
+        }
+      ]
+    },
+    {
+      "id": "clin_marcus_vance",
+      "name": "Dr. Marcus Vance, PhD",
+      "credentials": "PhD, Counseling Psychologist",
+      "category": "Counseling Psychologist",
+      "scopeNote": "Focuses on life transitions, identity, self-esteem, and relational counseling. Does not prescribe medication.",
+      "licenseNumber": "CP-WA-54109",
+      "licensingBody": "State Board of Psychology",
+      "verificationStatus": "verified",
+      "photoUrl": "/src/assets/images/clinician_marcus_vance_1797615033307.webp",
+      "gender": "Male",
+      "experienceYears": 11,
+      "languages": [
+        "English",
+        "Spanish"
+      ],
+      "specializations": [
+        "Self-Confidence",
+        "Loneliness",
+        "Academic Pressure",
+        "Burnout"
+      ],
+      "ageGroupsServed": [
+        "16-17",
+        "18-24",
+        "25+"
+      ],
+      "approaches": [
+        "Person-Centered",
+        "CBT",
+        "Solution-Focused"
+      ],
+      "modes": [
+        "online",
+        "in-person"
+      ],
+      "clinicId": "clinic_2",
+      "city": "Seattle",
+      "priceStandard": 90,
+      "priceStudent": 50,
+      "offersSlidingScale": true,
+      "slidingScaleMin": 30,
+      "sessionsCompleted": 428,
+      "bio": "My practice centers on building grounded self-confidence, overcoming isolation, and navigating career or university expectations without burning out.",
+      "availability": {
+        "availableNow": true,
+        "expectedResponseMinutes": 8,
+        "workingDays": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "startHour": 8,
+        "endHour": 17,
+        "breakStartHour": 12,
+        "breakEndHour": 13,
+        "blockedDates": [],
+        "sessionDurations": [
+          30,
+          50
+        ]
+      },
+      "reviews": [
+        {
+          "id": "rev_3",
+          "authorAlias": "Verified Client",
+          "verifiedSession": true,
+          "date": "2026-12-09",
+          "rating": 5,
+          "comment": "Calm, structured, and easy to talk to. Helped me rebuild healthy boundaries at university."
+        }
+      ]
+    },
+    {
+      "id": "clin_aisha_patel",
+      "name": "Dr. Aisha Patel, MD",
+      "credentials": "MD, Board-Certified Psychiatrist",
+      "category": "Psychiatrist",
+      "scopeNote": "Medical doctor specialized in psychiatric evaluation, complex mood/anxiety disorders, and safe medication management alongside psychotherapy coordination.",
+      "licenseNumber": "MD-WA-30921",
+      "licensingBody": "Medical Quality Assurance Commission",
+      "verificationStatus": "verified",
+      "photoUrl": "/src/assets/images/clinician_aisha_patel_1797615034240.webp",
+      "gender": "Female",
+      "experienceYears": 13,
+      "languages": [
+        "English",
+        "Hindi",
+        "Gujarati"
+      ],
+      "specializations": [
+        "Depression",
+        "Anxiety",
+        "Sleep Difficulties",
+        "Family Conflict"
+      ],
+      "ageGroupsServed": [
+        "13-15",
+        "16-17",
+        "18-24",
+        "25+"
+      ],
+      "approaches": [
+        "Integrative Psychiatry",
+        "Psychodynamic",
+        "CBT-Informed"
+      ],
+      "modes": [
+        "online",
+        "in-person"
+      ],
+      "clinicId": "clinic_4",
+      "city": "Seattle",
+      "priceStandard": 135,
+      "priceStudent": 80,
+      "offersSlidingScale": true,
+      "slidingScaleMin": 45,
+      "sessionsCompleted": 512,
+      "bio": "Board-certified child, adolescent, and young adult psychiatrist committed to gentle, transparent explanations and conservative, evidence-based care.",
+      "availability": {
+        "availableNow": false,
+        "expectedResponseMinutes": 45,
+        "workingDays": [
+          1,
+          2,
+          4,
+          5
+        ],
+        "startHour": 9,
+        "endHour": 17,
+        "breakStartHour": 12,
+        "breakEndHour": 13,
+        "blockedDates": [],
+        "sessionDurations": [
+          30,
+          50
+        ]
+      },
+      "reviews": [
+        {
+          "id": "rev_4",
+          "authorAlias": "Verified Young Adult",
+          "verifiedSession": true,
+          "date": "2026-11-28",
+          "rating": 5,
+          "comment": "Took time to answer every single question without rushing or pushing anything."
+        }
+      ]
+    },
+    {
+      "id": "clin_elena_rostova",
+      "name": "Elena Rostova, LMFT",
+      "credentials": "MA, Licensed Marriage & Family Psychotherapist",
+      "category": "Psychotherapist",
+      "scopeNote": "Provides systemic family therapy, teen-parent communication support, and relational psychotherapy. Does not prescribe medication.",
+      "licenseNumber": "LF-WA-77214",
+      "licensingBody": "Department of Health Behavioral Licensing",
+      "verificationStatus": "verified",
+      "photoUrl": "/src/assets/images/clinician_elena_rostova_1797615034155.webp",
+      "gender": "Female",
+      "experienceYears": 14,
+      "languages": [
+        "English",
+        "Russian"
+      ],
+      "specializations": [
+        "Family Conflict",
+        "Relationship Problems",
+        "Body Image",
+        "Emotional Wellbeing"
+      ],
+      "ageGroupsServed": [
+        "13-15",
+        "16-17",
+        "18-24",
+        "25+"
+      ],
+      "approaches": [
+        "Systemic Family Therapy",
+        "EFT",
+        "Mindfulness-Based"
+      ],
+      "modes": [
+        "online",
+        "in-person"
+      ],
+      "clinicId": "clinic_3",
+      "city": "Seattle",
+      "priceStandard": 80,
+      "priceStudent": 45,
+      "offersSlidingScale": true,
+      "slidingScaleMin": 25,
+      "sessionsCompleted": 389,
+      "bio": "I support teens and young adults navigating family tension, relationship boundaries, and body-image pressures with compassionate, practical guidance.",
+      "availability": {
+        "availableNow": true,
+        "expectedResponseMinutes": 10,
+        "workingDays": [
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "startHour": 10,
+        "endHour": 19,
+        "breakStartHour": 14,
+        "breakEndHour": 15,
+        "blockedDates": [],
+        "sessionDurations": [
+          50
+        ]
+      },
+      "reviews": [
+        {
+          "id": "rev_5",
+          "authorAlias": "Verified Teen Client",
+          "verifiedSession": true,
+          "date": "2026-12-02",
+          "rating": 5,
+          "comment": "Helped me figure out how to talk to my parents without every conversation turning into an argument."
+        }
+      ]
+    },
+    {
+      "id": "clin_mateo_silva",
+      "name": "Mateo Silva, LPC",
+      "credentials": "MEd, Licensed Professional Counselor",
+      "category": "Licensed Counselor",
+      "scopeNote": "Provides accessible talk therapy, coping skill coaching, and youth mental health support. Does not diagnose severe psychiatric disorders or prescribe medication.",
+      "licenseNumber": "LPC-WA-61930",
+      "licensingBody": "Department of Health Behavioral Licensing",
+      "verificationStatus": "verified",
+      "photoUrl": "/src/assets/images/clinician_mateo_silva_1797615035253.webp",
+      "gender": "Male",
+      "experienceYears": 6,
+      "languages": [
+        "English",
+        "Spanish",
+        "Portuguese"
+      ],
+      "specializations": [
+        "Stress",
+        "Cyberbullying",
+        "Loneliness",
+        "Academic Pressure"
+      ],
+      "ageGroupsServed": [
+        "13-15",
+        "16-17",
+        "18-24"
+      ],
+      "approaches": [
+        "CBT",
+        "Motivational Interviewing",
+        "ACT"
+      ],
+      "modes": [
+        "online"
+      ],
+      "city": "Seattle",
+      "priceStandard": 65,
+      "priceStudent": 35,
+      "offersSlidingScale": true,
+      "slidingScaleMin": 20,
+      "sessionsCompleted": 244,
+      "bio": "Focused on making first-time support approachable for teens and students dealing with cyberbullying, social stress, and feeling stuck.",
+      "availability": {
+        "availableNow": true,
+        "expectedResponseMinutes": 6,
+        "workingDays": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "startHour": 9,
+        "endHour": 18,
+        "breakStartHour": 13,
+        "breakEndHour": 14,
+        "blockedDates": [],
+        "sessionDurations": [
+          30,
+          50
+        ]
+      },
+      "reviews": [
+        {
+          "id": "rev_6",
+          "authorAlias": "Verified Client",
+          "verifiedSession": true,
+          "date": "2026-12-11",
+          "rating": 5,
+          "comment": "Super down to earth and affordable with the student rate."
+        }
+      ]
+    }
+  ],
+  "clinics": [
+    {
+      "id": "clinic_1",
+      "name": "Aven Youth & Campus Care Hub",
+      "neighborhood": "Midtown Commons",
+      "address": "420 Willowbrook Ave, Suite 300",
+      "city": "Seattle",
+      "hours": "Mon–Sat · 08:00 AM – 07:00 PM",
+      "transitNote": "3 min walk from University Link Station",
+      "accessibilityFeatures": [
+        "Step-free elevator",
+        "Sensory-quiet waiting room",
+        "Gender-neutral restrooms"
+      ],
+      "mapX": 28,
+      "mapY": 36,
+      "phone": "(206) 555-0142"
+    },
+    {
+      "id": "clinic_2",
+      "name": "Harborview Behavioral Wellness Clinic",
+      "neighborhood": "Civic Waterfront",
+      "address": "1150 Harbor Plaza, Floor 4",
+      "city": "Seattle",
+      "hours": "Mon–Fri · 09:00 AM – 06:00 PM",
+      "transitNote": "Served by Bus Routes 40 & RapidRide C",
+      "accessibilityFeatures": [
+        "Wheelchair accessible",
+        "Private check-in kiosk",
+        "ASL interpreter on request"
+      ],
+      "mapX": 64,
+      "mapY": 28,
+      "phone": "(206) 555-0188"
+    },
+    {
+      "id": "clinic_3",
+      "name": "Cedar Grove Family & Teen Counseling",
+      "neighborhood": "Greenlake District",
+      "address": "712 Ravenna Blvd, Suite 2B",
+      "city": "Seattle",
+      "hours": "Tue–Sat · 10:00 AM – 07:00 PM",
+      "transitNote": "Bike racks & 2-hour validated parking",
+      "accessibilityFeatures": [
+        "Ground-floor suite",
+        "Private back entrance available"
+      ],
+      "mapX": 48,
+      "mapY": 66,
+      "phone": "(206) 555-0193"
+    },
+    {
+      "id": "clinic_4",
+      "name": "Summit Student Mental Health Center",
+      "neighborhood": "Capitol Ridge",
+      "address": "890 Broadway East, Suite 210",
+      "city": "Seattle",
+      "hours": "Mon–Fri · 08:30 AM – 06:30 PM",
+      "transitNote": "2 blocks from Capitol Hill Light Rail",
+      "accessibilityFeatures": [
+        "Step-free access",
+        "Sliding-scale intake desk"
+      ],
+      "mapX": 78,
+      "mapY": 62,
+      "phone": "(206) 555-0129"
+    }
+  ],
+  "appointments": [
+    {
+      "id": "appt_101",
+      "patientId": "patient_chloe",
+      "patientName": "Chloe Brooke",
+      "clinicianId": "clin_maya_lin",
+      "clinicianName": "Dr. Maya Lin, RPsy",
+      "clinicianPhotoUrl": "/src/assets/images/clinician_maya_lin_1797615034310.webp",
+      "clinicianCategory": "Clinical Psychologist",
+      "dateISO": "2026-12-18",
+      "startTime": "11:00",
+      "durationMinutes": 50,
+      "timezone": "America/Los_Angeles",
+      "mode": "online",
+      "type": "scheduled",
+      "status": "confirmed",
+      "reasonSummary": "Finals week anxiety & sleep wind-down routine",
+      "pricePaid": 45,
+      "studentDiscountApplied": true,
+      "paymentStatus": "paid_escrow",
+      "refundPolicyNote": "Free cancellation or reschedule up to 12 hours before session.",
+      "receiptId": "RCP-2026-8812",
+      "colorTone": "blue",
+      "createdAt": "2026-12-15T14:20:00.000Z",
+      "updatedAt": "2026-12-15T14:25:00.000Z",
+      "paymentTransactionId": "pay_seed_appt_101"
+    },
+    {
+      "id": "appt_102",
+      "patientId": "patient_chloe",
+      "patientName": "Chloe Brooke",
+      "clinicianId": "clin_marcus_vance",
+      "clinicianName": "Dr. Marcus Vance, PhD",
+      "clinicianPhotoUrl": "/src/assets/images/clinician_marcus_vance_1797615033307.webp",
+      "clinicianCategory": "Counseling Psychologist",
+      "dateISO": "2026-12-21",
+      "startTime": "10:00",
+      "durationMinutes": 50,
+      "timezone": "America/Los_Angeles",
+      "mode": "in-person",
+      "clinicName": "Harborview Behavioral Wellness Clinic",
+      "type": "follow_up",
+      "status": "confirmed",
+      "reasonSummary": "Boundary setting & winter break transition check-in",
+      "pricePaid": 50,
+      "studentDiscountApplied": true,
+      "paymentStatus": "paid_escrow",
+      "refundPolicyNote": "Free cancellation or reschedule up to 12 hours before session.",
+      "receiptId": "RCP-2026-8840",
+      "colorTone": "mint",
+      "createdAt": "2026-12-16T09:10:00.000Z",
+      "updatedAt": "2026-12-16T09:15:00.000Z",
+      "paymentTransactionId": "pay_seed_appt_102"
+    },
+    {
+      "id": "appt_103",
+      "patientId": "patient_chloe",
+      "patientName": "Chloe Brooke",
+      "clinicianId": "clin_elena_rostova",
+      "clinicianName": "Elena Rostova, LMFT",
+      "clinicianPhotoUrl": "/src/assets/images/clinician_elena_rostova_1797615034155.webp",
+      "clinicianCategory": "Psychotherapist",
+      "dateISO": "2026-12-17",
+      "startTime": "15:00",
+      "durationMinutes": 50,
+      "timezone": "America/Los_Angeles",
+      "mode": "online",
+      "type": "scheduled",
+      "status": "completed",
+      "reasonSummary": "Preparing for holiday conversations at home",
+      "pricePaid": 45,
+      "studentDiscountApplied": true,
+      "paymentStatus": "paid_escrow",
+      "refundPolicyNote": "Completed consultation.",
+      "receiptId": "RCP-2026-8790",
+      "colorTone": "lavender",
+      "createdAt": "2026-12-10T11:00:00.000Z",
+      "updatedAt": "2026-12-17T16:00:00.000Z",
+      "paymentTransactionId": "pay_seed_appt_103"
+    },
+    {
+      "id": "appt_104",
+      "patientId": "patient_jordan",
+      "patientName": "Jordan K. (Age 16)",
+      "clinicianId": "clin_maya_lin",
+      "clinicianName": "Dr. Maya Lin, RPsy",
+      "clinicianPhotoUrl": "/src/assets/images/clinician_maya_lin_1797615034310.webp",
+      "clinicianCategory": "Clinical Psychologist",
+      "dateISO": "2026-12-19",
+      "startTime": "14:00",
+      "durationMinutes": 50,
+      "timezone": "America/Los_Angeles",
+      "mode": "online",
+      "type": "scheduled",
+      "status": "pending",
+      "reasonSummary": "Initial youth consultation — social media overwhelm (guardian consent verified)",
+      "pricePaid": 45,
+      "studentDiscountApplied": true,
+      "paymentStatus": "paid_escrow",
+      "refundPolicyNote": "Pending clinician acceptance.",
+      "receiptId": "RCP-2026-8901",
+      "colorTone": "rose",
+      "createdAt": "2026-12-18T08:15:00.000Z",
+      "updatedAt": "2026-12-18T08:15:00.000Z",
+      "paymentTransactionId": "pay_seed_appt_104"
+    },
+    {
+      "id": "appt_1797673027602",
+      "patientId": "patient_chloe",
+      "patientName": "Chloe Brooke",
+      "clinicianId": "clin_elena_rostova",
+      "clinicianName": "Elena Rostova, LMFT",
+      "clinicianPhotoUrl": "/src/assets/images/clinician_elena_rostova_1797615034155.webp",
+      "clinicianCategory": "Psychotherapist",
+      "dateISO": "2026-12-18",
+      "startTime": "10:00",
+      "durationMinutes": 50,
+      "timezone": "America/Los_Angeles",
+      "mode": "online",
+      "type": "urgent_support",
+      "status": "confirmed",
+      "reasonSummary": "General wellbeing consultation",
+      "pricePaid": 45,
+      "studentDiscountApplied": true,
+      "paymentStatus": "paid_escrow",
+      "refundPolicyNote": "Free cancellation or rescheduling up to 12 hours before your session. Full refund if the clinician cancels.",
+      "receiptId": "RCP-2026-5120",
+      "colorTone": "amber",
+      "createdAt": "2026-12-19T09:37:07.602Z",
+      "updatedAt": "2026-12-19T09:37:07.602Z",
+      "paymentTransactionId": "pay_seed_appt_1797673027602"
+    }
+  ],
+  "paymentTransactions": [
+    {
+      "id": "pay_seed_appt_101",
+      "receiptId": "RCP-2026-8812",
+      "appointmentId": "appt_101",
+      "patientId": "patient_chloe",
+      "clinicianId": "clin_maya_lin",
+      "clinicianName": "Dr. Maya Lin, RPsy",
+      "currency": "USD",
+      "rateTier": "student",
+      "baseFeeCents": 8500,
+      "discountCents": 4000,
+      "subsidyCents": 0,
+      "platformFeeCents": 0,
+      "clinicianPayoutCents": 4500,
+      "grossPaidCents": 4500,
+      "refundedCents": 0,
+      "netRetainedCents": 4500,
+      "status": "held_in_escrow",
+      "provider": "aven_escrow_sandbox",
+      "integrityDigest": "8cd4a33c92ee39e915c246b5d9bfb9d5677b077e7f86a5c3160929d4e9b4c8e6",
+      "refundPolicySummary": "Free cancellation or reschedule up to 12 hours before session.",
+      "events": [
+        {
+          "id": "ev_9162491b7680",
+          "timestamp": "2026-12-15T14:20:00.000Z",
+          "type": "escrow_held",
+          "amountCents": 4500,
+          "actorRole": "patient",
+          "note": "Initial session fee recorded in escrow ledger."
+        }
+      ],
+      "createdAt": "2026-12-15T14:20:00.000Z",
+      "updatedAt": "2026-12-15T14:25:00.000Z"
+    },
+    {
+      "id": "pay_seed_appt_102",
+      "receiptId": "RCP-2026-8840",
+      "appointmentId": "appt_102",
+      "patientId": "patient_chloe",
+      "clinicianId": "clin_marcus_vance",
+      "clinicianName": "Dr. Marcus Vance, PhD",
+      "currency": "USD",
+      "rateTier": "student",
+      "baseFeeCents": 9000,
+      "discountCents": 4000,
+      "subsidyCents": 0,
+      "platformFeeCents": 0,
+      "clinicianPayoutCents": 5000,
+      "grossPaidCents": 5000,
+      "refundedCents": 0,
+      "netRetainedCents": 5000,
+      "status": "held_in_escrow",
+      "provider": "aven_escrow_sandbox",
+      "integrityDigest": "80b09797cea6841345307367d23712d5ca039f9fa334decaec49c9f758cd86d2",
+      "refundPolicySummary": "Free cancellation or reschedule up to 12 hours before session.",
+      "events": [
+        {
+          "id": "ev_e058bd135a39",
+          "timestamp": "2026-12-16T09:10:00.000Z",
+          "type": "escrow_held",
+          "amountCents": 5000,
+          "actorRole": "patient",
+          "note": "Initial session fee recorded in escrow ledger."
+        }
+      ],
+      "createdAt": "2026-12-16T09:10:00.000Z",
+      "updatedAt": "2026-12-16T09:15:00.000Z"
+    },
+    {
+      "id": "pay_seed_appt_103",
+      "receiptId": "RCP-2026-8790",
+      "appointmentId": "appt_103",
+      "patientId": "patient_chloe",
+      "clinicianId": "clin_elena_rostova",
+      "clinicianName": "Elena Rostova, LMFT",
+      "currency": "USD",
+      "rateTier": "student",
+      "baseFeeCents": 8000,
+      "discountCents": 3500,
+      "subsidyCents": 0,
+      "platformFeeCents": 0,
+      "clinicianPayoutCents": 4500,
+      "grossPaidCents": 4500,
+      "refundedCents": 0,
+      "netRetainedCents": 4500,
+      "status": "captured_to_clinician",
+      "provider": "aven_escrow_sandbox",
+      "integrityDigest": "46685fcbde8b202909e91e89b10c4dff52791cb88ada7eed4316c14e63582a27",
+      "refundPolicySummary": "Completed consultation.",
+      "events": [
+        {
+          "id": "ev_f05f57258416",
+          "timestamp": "2026-12-10T11:00:00.000Z",
+          "type": "escrow_held",
+          "amountCents": 4500,
+          "actorRole": "patient",
+          "note": "Initial session fee recorded in escrow ledger."
+        },
+        {
+          "id": "ev_bbc4e50be3e1",
+          "timestamp": "2026-12-17T16:00:00.000Z",
+          "type": "payout_released",
+          "amountCents": 4500,
+          "actorRole": "system",
+          "note": "Released following completed consultation."
+        }
+      ],
+      "createdAt": "2026-12-10T11:00:00.000Z",
+      "updatedAt": "2026-12-17T16:00:00.000Z"
+    },
+    {
+      "id": "pay_seed_appt_104",
+      "receiptId": "RCP-2026-8901",
+      "appointmentId": "appt_104",
+      "patientId": "patient_jordan",
+      "clinicianId": "clin_maya_lin",
+      "clinicianName": "Dr. Maya Lin, RPsy",
+      "currency": "USD",
+      "rateTier": "student",
+      "baseFeeCents": 8500,
+      "discountCents": 4000,
+      "subsidyCents": 0,
+      "platformFeeCents": 0,
+      "clinicianPayoutCents": 4500,
+      "grossPaidCents": 4500,
+      "refundedCents": 0,
+      "netRetainedCents": 4500,
+      "status": "held_in_escrow",
+      "provider": "aven_escrow_sandbox",
+      "integrityDigest": "a7863ce8b95a2a2c3ad6e82f6828554ac537c1082d349db558b18f4aa3e038ec",
+      "refundPolicySummary": "Pending clinician acceptance.",
+      "events": [
+        {
+          "id": "ev_4eba929e1e49",
+          "timestamp": "2026-12-18T08:15:00.000Z",
+          "type": "escrow_held",
+          "amountCents": 4500,
+          "actorRole": "patient",
+          "note": "Initial session fee recorded in escrow ledger."
+        }
+      ],
+      "createdAt": "2026-12-18T08:15:00.000Z",
+      "updatedAt": "2026-12-18T08:15:00.000Z"
+    },
+    {
+      "id": "pay_seed_appt_1797673027602",
+      "receiptId": "RCP-2026-5120",
+      "appointmentId": "appt_1797673027602",
+      "patientId": "patient_chloe",
+      "clinicianId": "clin_elena_rostova",
+      "clinicianName": "Elena Rostova, LMFT",
+      "currency": "USD",
+      "rateTier": "student",
+      "baseFeeCents": 8000,
+      "discountCents": 3500,
+      "subsidyCents": 0,
+      "platformFeeCents": 0,
+      "clinicianPayoutCents": 4500,
+      "grossPaidCents": 4500,
+      "refundedCents": 0,
+      "netRetainedCents": 4500,
+      "status": "held_in_escrow",
+      "provider": "aven_escrow_sandbox",
+      "integrityDigest": "26d065aabe43e949e420115a704968e406ed791e3ca1fc39b86aed7300b564b4",
+      "refundPolicySummary": "Free cancellation or rescheduling up to 12 hours before your session. Full refund if the clinician cancels.",
+      "events": [
+        {
+          "id": "ev_a1953013e930",
+          "timestamp": "2026-12-19T09:37:07.602Z",
+          "type": "escrow_held",
+          "amountCents": 4500,
+          "actorRole": "patient",
+          "note": "Initial session fee recorded in escrow ledger."
+        }
+      ],
+      "createdAt": "2026-12-19T09:37:07.602Z",
+      "updatedAt": "2026-12-19T09:37:07.602Z"
+    }
+  ],
+  "idempotencyRecords": {},
+  "processedWebhookEvents": [],
+  "journalEntries": [
+    {
+      "id": "jrn_1",
+      "patientId": "patient_chloe",
+      "dateISO": "2026-12-17",
+      "moodLabel": "Grateful",
+      "moodEmoji": "🥰",
+      "moodScoreVisual": 4,
+      "promptUsed": "What helped you feel grounded today?",
+      "content": "Finished my morning outline without checking social feeds for the first hour. Felt noticeably calmer before my afternoon lecture and went for a short walk.",
+      "sharedWithClinician": true,
+      "dayScore": {
+        "score": 82,
+        "emoji": "👍",
+        "title": "Intentional Start & Healthy Balance",
+        "summary": "You created space for focused academic progress before opening social media and paired your effort with a restorative walk.",
+        "strength": "You protected your first hour of the morning from distraction and followed through on your outline.",
+        "improvements": [
+          "Keep your phone in another room during your first 45-minute study block tomorrow.",
+          "Set a consistent 20-minute evening wind-down cue before bed.",
+          "Write down one small win right after finishing class."
+        ],
+        "tomorrow_challenge": "Start your day with a 30-minute phone-free morning block before checking feeds.",
+        "encouragement": "Steady, realistic habits like today build calm momentum over time."
+      },
+      "createdAt": "2026-12-17T20:15:00.000Z"
+    },
+    {
+      "id": "jrn_2",
+      "patientId": "patient_chloe",
+      "dateISO": "2026-12-16",
+      "moodLabel": "Calm",
+      "moodEmoji": "😌",
+      "moodScoreVisual": 4,
+      "promptUsed": "What has been on your mind?",
+      "content": "Private note: Felt nervous comparing my internship applications with classmates online, so I logged off early and practiced box breathing.",
+      "sharedWithClinician": false,
+      "createdAt": "2026-12-16T21:10:00.000Z"
+    },
+    {
+      "id": "jrn_3",
+      "patientId": "patient_chloe",
+      "dateISO": "2026-12-15",
+      "moodLabel": "Anxious",
+      "moodEmoji": "😟",
+      "moodScoreVisual": 2,
+      "promptUsed": "How are you feeling today?",
+      "content": "Had trouble sleeping before my mock presentation, though talking with a friend afterward helped take the edge off.",
+      "sharedWithClinician": true,
+      "createdAt": "2026-12-15T19:40:00.000Z"
+    }
+  ],
+  "carePlan": {
+    "id": "cp_chloe_1",
+    "patientId": "patient_chloe",
+    "clinicianId": "clin_maya_lin",
+    "clinicianName": "Dr. Maya Lin, RPsy",
+    "focusSummary": "Building gentle sleep boundaries, reducing social comparison loops, and managing exam pressure with structured breaks.",
+    "nextReviewDate": "2026-12-25",
+    "items": [
+      {
+        "id": "cp_item_1",
+        "title": "15-Minute Screen-Free Wind-Down",
+        "category": "exercise",
+        "description": "Place phone on charger outside arm’s reach 20 minutes before sleep; try 4-4-4-4 breathing if thoughts race.",
+        "frequency": "Evenings · 5x/week",
+        "completed": true,
+        "assignedByClinicianName": "Dr. Maya Lin, RPsy",
+        "updatedAt": "2026-12-17T09:00:00.000Z"
+      },
+      {
+        "id": "cp_item_2",
+        "title": "Notice & Reframe Comparison Triggers",
+        "category": "goal",
+        "description": "When scrolling triggers self-doubt, pause and note one offline reality or personal value.",
+        "frequency": "As needed",
+        "completed": false,
+        "assignedByClinicianName": "Dr. Maya Lin, RPsy",
+        "updatedAt": "2026-12-15T15:00:00.000Z"
+      },
+      {
+        "id": "cp_item_3",
+        "title": "Complete Lesson: Social Media & Comparison",
+        "category": "resource",
+        "description": "Read through the 4-step Aven module on algorithmic highlight reels before our next check-in.",
+        "frequency": "This week",
+        "completed": true,
+        "assignedByClinicianName": "Dr. Maya Lin, RPsy",
+        "updatedAt": "2026-12-16T11:00:00.000Z"
+      },
+      {
+        "id": "cp_item_4",
+        "title": "Follow-Up Consultation Review",
+        "category": "follow_up",
+        "description": "Review finals stress tools and winter break routine with Dr. Lin.",
+        "frequency": "Dec 25, 2026",
+        "completed": false,
+        "assignedByClinicianName": "Dr. Maya Lin, RPsy",
+        "updatedAt": "2026-12-15T15:00:00.000Z"
+      }
+    ]
+  },
+  "wellbeingModules": [
+    {
+      "id": "mod_social_media",
+      "title": "Social Media & Comparison",
+      "category": "Social Media & Digital Pressure",
+      "lessonCount": 4,
+      "durationMinutes": 5,
+      "palette": "coral",
+      "subtitle": "Unpacking highlight reels, FOMO, beauty filters, and digital exhaustion.",
+      "disclaimer": "Educational wellbeing guide — feeling stressed online is a common human response, not a diagnosis.",
+      "steps": [
+        {
+          "stepNumber": 1,
+          "heading": "Why your brain treats feeds like a scoreboard",
+          "body": "Algorithms amplify extreme, curated moments—perfect outfits, effortless grades, non-stop social events. Comparing your unedited daily life to someone else’s highlight reel quietly drains self-trust.",
+          "reflectionPrompt": "Which app leaves you feeling tense or \"behind\" most often?"
+        },
+        {
+          "stepNumber": 2,
+          "heading": "Pause & Ground (30-second reset)",
+          "body": "Before muting or deleting anything, notice how your body reacts right after closing a feed: tight shoulders, shallow breath, or restlessness. Let’s take one slow breathing cycle together.",
+          "breathingSeconds": 30
+        },
+        {
+          "stepNumber": 3,
+          "heading": "Reclaiming your feed & boundaries",
+          "body": "Curate ruthlessly without guilt: mute accounts that spark body-image comparison, turn off non-human notifications, and keep your phone charging outside bed reach.",
+          "reflectionPrompt": "Name one boundary you could test for just 48 hours."
+        },
+        {
+          "stepNumber": 4,
+          "heading": "When cyberbullying or online pressure gets heavy",
+          "body": "If online harassment or comparison feels relentless, saving screenshots, blocking, and speaking with a trusted adult or Aven counselor helps break the isolation immediately."
+        }
+      ]
+    },
+    {
+      "id": "mod_self_esteem",
+      "title": "Self-Esteem & Identity",
+      "category": "Self-Esteem & Personal Identity",
+      "lessonCount": 4,
+      "durationMinutes": 6,
+      "palette": "violet",
+      "subtitle": "Body image kindness, personal boundaries, and belonging.",
+      "disclaimer": "Educational reflection resource — not a replacement for therapy.",
+      "steps": [
+        {
+          "stepNumber": 1,
+          "heading": "Separating worth from performance",
+          "body": "Many young people learn to measure self-worth by likes, grades, or appearance. Healthy self-esteem stays steady even when you make a mistake or have an awkward day.",
+          "reflectionPrompt": "How would you speak to a close friend going through your exact week?"
+        },
+        {
+          "stepNumber": 2,
+          "heading": "Body neutrality over forced positivity",
+          "body": "You do not have to love every angle in the mirror every day. Body neutrality means respecting what your body allows you to do—breathe, learn, walk, rest—without constant critique."
+        },
+        {
+          "stepNumber": 3,
+          "heading": "Practicing micro-boundaries",
+          "body": "Boundaries are not walls; they are clear instructions on how you stay safe and respected. Saying \"I need tonight to recharge\" protects real friendships.",
+          "reflectionPrompt": "Where in your life would a gentle \"not right now\" help you breathe easier?"
+        },
+        {
+          "stepNumber": 4,
+          "heading": "Finding genuine belonging",
+          "body": "Real connection grows in spaces where you can show up uncertain or tired—not just polished."
+        }
+      ]
+    },
+    {
+      "id": "mod_academic_pressure",
+      "title": "Academic & Career Stress",
+      "category": "Academic & Career Pressure",
+      "lessonCount": 4,
+      "durationMinutes": 5,
+      "palette": "teal",
+      "subtitle": "Exam anxiety, fear of failure, family expectations, and burnout recovery.",
+      "disclaimer": "Educational guide — academic overwhelm is common and manageable with sustainable pacing.",
+      "steps": [
+        {
+          "stepNumber": 1,
+          "heading": "The perfectionism trap",
+          "body": "When every assignment feels like it decides your entire future, procrastination kicks in as a stress response—not laziness. Shrinking the first step breaks the freeze.",
+          "reflectionPrompt": "What is one tiny 15-minute starting step on the task you’ve been avoiding?"
+        },
+        {
+          "stepNumber": 2,
+          "heading": "Navigating family expectations",
+          "body": "Family pressure often comes from care mixed with worry. Preparing calm phrases—\"I’m taking this step by step and getting support\"—keeps dialogue grounded."
+        },
+        {
+          "stepNumber": 3,
+          "heading": "Spot early burnout signals",
+          "body": "Cynicism, constant brain fog, and sleeping poorly despite exhaustion signal your nervous system needs scheduled recovery, not another productivity hack.",
+          "breathingSeconds": 20
+        },
+        {
+          "stepNumber": 4,
+          "heading": "Rest is part of preparation",
+          "body": "Memory consolidation happens during sleep and downtime. Protecting rest directly improves clarity."
+        }
+      ]
+    },
+    {
+      "id": "mod_emotional_regulation",
+      "title": "Emotional Regulation",
+      "category": "Emotional Wellbeing",
+      "lessonCount": 4,
+      "durationMinutes": 5,
+      "palette": "amber",
+      "subtitle": "Naming emotions, riding waves of loneliness, and self-compassion.",
+      "disclaimer": "Difficult emotions are part of human life, not automatically a clinical disorder.",
+      "steps": [
+        {
+          "stepNumber": 1,
+          "heading": "Name it to tame it",
+          "body": "Saying \"I notice I’m feeling overwhelmed and lonely right now\" shifts activity from the alarm center of your brain toward thoughtful regulation.",
+          "reflectionPrompt": "Which specific emotion word fits closest right now (tired, worried, unseen, restless)?"
+        },
+        {
+          "stepNumber": 2,
+          "heading": "5-4-3-2-1 Sensory Anchoring",
+          "body": "Look around and silently name 5 things you see, 4 things you can touch, 3 sounds you hear, 2 scents, and 1 slow breath.",
+          "breathingSeconds": 30
+        },
+        {
+          "stepNumber": 3,
+          "heading": "Small anchors against loneliness",
+          "body": "Loneliness feels heavy when you wait to feel \"fixed\" before reaching out. Sending a simple low-pressure message (\"thinking of you, hope your week is okay\") reconnects gently."
+        },
+        {
+          "stepNumber": 4,
+          "heading": "Knowing when to talk to a professional",
+          "body": "If heavy feelings stick around for weeks or interfere with sleep, school, or safety, speaking with a qualified psychologist or counselor is a strong, practical step."
+        }
+      ]
+    }
+  ],
+  "notifications": [
+    {
+      "id": "notif_1797673027602",
+      "userId": "patient_chloe",
+      "createdAt": "2026-12-19T09:37:07.602Z",
+      "read": false,
+      "category": "appointment",
+      "fullTitle": "Immediate session confirmed with Elena Rostova, LMFT",
+      "fullBody": "Receipt RCP-2026-5120 ($45). Free cancellation or rescheduling up to 12 hours before your session. Full refund if the clinician cancels.",
+      "discreetTitle": "Schedule update on Aven",
+      "discreetBody": "Your 2026-12-18 · 10:00 calendar request is recorded."
+    },
+    {
+      "id": "notif_1",
+      "userId": "patient_chloe",
+      "createdAt": "2026-12-18T08:00:00.000Z",
+      "read": false,
+      "category": "appointment",
+      "fullTitle": "Upcoming session with Dr. Maya Lin at 11:00 AM",
+      "fullBody": "Your 50-minute online consultation starts today at 11:00 AM PST. Join up to 10 minutes early.",
+      "discreetTitle": "Calendar reminder · 11:00 AM",
+      "discreetBody": "You have a confirmed 50-minute scheduled check-in today. Open Aven for details."
+    },
+    {
+      "id": "notif_2",
+      "userId": "patient_chloe",
+      "createdAt": "2026-12-17T18:30:00.000Z",
+      "read": true,
+      "category": "care_plan",
+      "fullTitle": "Care Plan updated by Dr. Maya Lin",
+      "fullBody": "Added \"Notice & Reframe Comparison Triggers\" to your weekly wellbeing goals.",
+      "discreetTitle": "New resource update",
+      "discreetBody": "A new personal goal item was added to your Aven plan."
+    }
+  ],
+  "auditLogs": [
+    {
+      "id": "aud_seed_1",
+      "timestamp": "2026-12-18T08:05:00.000Z",
+      "actorRole": "clinician",
+      "actorId": "clin_maya_lin",
+      "action": "READ_CARE_PLAN",
+      "resourceType": "care_plan",
+      "resourceId": "cp_chloe_1",
+      "allowed": true,
+      "reason": "Authorized treating clinician access granted."
+    },
+    {
+      "id": "aud_1797673027602_jjq9u",
+      "timestamp": "2026-12-19T09:37:07.602Z",
+      "actorRole": "patient",
+      "actorId": "patient_chloe",
+      "action": "BOOK_APPOINTMENT",
+      "resourceType": "appointment",
+      "resourceId": "appt_1797673027602",
+      "allowed": true,
+      "reason": "Booked 2026-12-18 10:00 with clin_elena_rostova"
+    },
+    {
+      "id": "aud_1797947021219_at0f2",
+      "timestamp": "2026-12-22T13:43:41.219Z",
+      "actorRole": "patient",
+      "actorId": "patient_chloe",
+      "action": "RECORD_PRIVACY_CONSENT",
+      "resourceType": "auth",
+      "resourceId": "patient_chloe",
+      "allowed": true,
+      "reason": "Cookie consent recorded (essential_only) at 2026-12-22T13:43:41.212Z."
+    }
+  ],
+  "savedResourceIds": [
+    "mod_social_media",
+    "mod_academic_pressure"
+  ],
+  "savedClinicianIds": [
+    "clin_maya_lin"
+  ],
+  "workspaceAuth": null,
+  "pendingGuardianConsent": null
+}

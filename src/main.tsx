@@ -1,6 +1,7 @@
 import { Component, type ErrorInfo, type ReactNode } from 'react';
 import { createRoot } from 'react-dom/client';
 import App from './App.tsx';
+import { isBenignDevSocketError, reportClientError } from './lib/apiClient.ts';
 import './index.css';
 
 interface BoundaryState {
@@ -15,7 +16,9 @@ class AppErrorBoundary extends Component<{ children: ReactNode }, BoundaryState>
   }
 
   componentDidCatch(error: Error, info: ErrorInfo) {
-    console.error('Aven boundary caught error:', error, info.componentStack);
+    reportClientError('react_root_boundary', error, {
+      componentStack: info.componentStack?.slice(0, 300),
+    });
   }
 
   render() {
@@ -32,7 +35,7 @@ class AppErrorBoundary extends Component<{ children: ReactNode }, BoundaryState>
             <button
               type="button"
               onClick={() => window.location.reload()}
-              className="px-5 py-2.5 rounded-2xl bg-[#2B6BF3] text-white text-sm font-semibold hover:bg-blue-700 transition-colors"
+              className="min-h-[44px] px-5 py-2.5 rounded-2xl bg-[#2B6BF3] text-white text-sm font-semibold hover:bg-blue-700 transition-colors"
             >
               Reload Aven
             </button>
@@ -42,6 +45,26 @@ class AppErrorBoundary extends Component<{ children: ReactNode }, BoundaryState>
     }
     return this.props.children;
   }
+}
+
+if (typeof window !== 'undefined') {
+  window.addEventListener('error', (event) => {
+    const err = event.error || event.message;
+    if (import.meta.env.DEV && isBenignDevSocketError(err)) {
+      event.preventDefault();
+      return;
+    }
+    reportClientError('window_error', err, {
+      filename: event.filename,
+    });
+  });
+  window.addEventListener('unhandledrejection', (event) => {
+    if (import.meta.env.DEV && isBenignDevSocketError(event.reason)) {
+      event.preventDefault();
+      return;
+    }
+    reportClientError('unhandled_rejection', event.reason);
+  });
 }
 
 if (typeof window !== 'undefined' && 'serviceWorker' in navigator && import.meta.env.PROD) {

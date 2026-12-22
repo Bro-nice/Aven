@@ -34,7 +34,7 @@
       "licenseNumber": "PSY-WA-88412",
       "licensingBody": "State Board of Psychology",
       "verificationStatus": "verified",
-      "photoUrl": "/src/assets/images/clinician_maya_lin_1797615034310.jpg",
+      "photoUrl": "/src/assets/images/clinician_maya_lin_1797615034310.webp",
       "gender": "Female",
       "experienceYears": 8,
       "languages": [
@@ -120,7 +120,7 @@
       "licenseNumber": "CP-WA-54109",
       "licensingBody": "State Board of Psychology",
       "verificationStatus": "verified",
-      "photoUrl": "/src/assets/images/clinician_marcus_vance_1797615033307.jpg",
+      "photoUrl": "/src/assets/images/clinician_marcus_vance_1797615033307.webp",
       "gender": "Male",
       "experienceYears": 11,
       "languages": [
@@ -195,7 +195,7 @@
       "licenseNumber": "MD-WA-30921",
       "licensingBody": "Medical Quality Assurance Commission",
       "verificationStatus": "verified",
-      "photoUrl": "/src/assets/images/clinician_aisha_patel_1797615034240.jpg",
+      "photoUrl": "/src/assets/images/clinician_aisha_patel_1797615034240.webp",
       "gender": "Female",
       "experienceYears": 13,
       "languages": [
@@ -271,7 +271,7 @@
       "licenseNumber": "LF-WA-77214",
       "licensingBody": "Department of Health Behavioral Licensing",
       "verificationStatus": "verified",
-      "photoUrl": "/src/assets/images/clinician_elena_rostova_1797615034155.jpg",
+      "photoUrl": "/src/assets/images/clinician_elena_rostova_1797615034155.webp",
       "gender": "Female",
       "experienceYears": 14,
       "languages": [
@@ -346,7 +346,7 @@
       "licenseNumber": "LPC-WA-61930",
       "licensingBody": "Department of Health Behavioral Licensing",
       "verificationStatus": "verified",
-      "photoUrl": "/src/assets/images/clinician_mateo_silva_1797615035253.jpg",
+      "photoUrl": "/src/assets/images/clinician_mateo_silva_1797615035253.webp",
       "gender": "Male",
       "experienceYears": 6,
       "languages": [
@@ -488,7 +488,7 @@
       "patientName": "Chloe Brooke",
       "clinicianId": "clin_maya_lin",
       "clinicianName": "Dr. Maya Lin, RPsy",
-      "clinicianPhotoUrl": "/src/assets/images/clinician_maya_lin_1797615034310.jpg",
+      "clinicianPhotoUrl": "/src/assets/images/clinician_maya_lin_1797615034310.webp",
       "clinicianCategory": "Clinical Psychologist",
       "dateISO": "2026-12-18",
       "startTime": "11:00",
@@ -505,7 +505,8 @@
       "receiptId": "RCP-2026-8812",
       "colorTone": "blue",
       "createdAt": "2026-12-15T14:20:00.000Z",
-      "updatedAt": "2026-12-15T14:25:00.000Z"
+      "updatedAt": "2026-12-15T14:25:00.000Z",
+      "paymentTransactionId": "pay_seed_appt_101"
     },
     {
       "id": "appt_102",
@@ -513,7 +514,7 @@
       "patientName": "Chloe Brooke",
       "clinicianId": "clin_marcus_vance",
       "clinicianName": "Dr. Marcus Vance, PhD",
-      "clinicianPhotoUrl": "/src/assets/images/clinician_marcus_vance_1797615033307.jpg",
+      "clinicianPhotoUrl": "/src/assets/images/clinician_marcus_vance_1797615033307.webp",
       "clinicianCategory": "Counseling Psychologist",
       "dateISO": "2026-12-21",
       "startTime": "10:00",
@@ -531,7 +532,8 @@
       "receiptId": "RCP-2026-8840",
       "colorTone": "mint",
       "createdAt": "2026-12-16T09:10:00.000Z",
-      "updatedAt": "2026-12-16T09:15:00.000Z"
+      "updatedAt": "2026-12-16T09:15:00.000Z",
+      "paymentTransactionId": "pay_seed_appt_102"
     },
     {
       "id": "appt_103",
@@ -539,7 +541,7 @@
       "patientName": "Chloe Brooke",
       "clinicianId": "clin_elena_rostova",
       "clinicianName": "Elena Rostova, LMFT",
-      "clinicianPhotoUrl": "/src/assets/images/clinician_elena_rostova_1797615034155.jpg",
+      "clinicianPhotoUrl": "/src/assets/images/clinician_elena_rostova_1797615034155.webp",
       "clinicianCategory": "Psychotherapist",
       "dateISO": "2026-12-17",
       "startTime": "15:00",
@@ -556,7 +558,8 @@
       "receiptId": "RCP-2026-8790",
       "colorTone": "lavender",
       "createdAt": "2026-12-10T11:00:00.000Z",
-      "updatedAt": "2026-12-17T16:00:00.000Z"
+      "updatedAt": "2026-12-17T16:00:00.000Z",
+      "paymentTransactionId": "pay_seed_appt_103"
     },
     {
       "id": "appt_104",
@@ -564,7 +567,7 @@
       "patientName": "Jordan K. (Age 16)",
       "clinicianId": "clin_maya_lin",
       "clinicianName": "Dr. Maya Lin, RPsy",
-      "clinicianPhotoUrl": "/src/assets/images/clinician_maya_lin_1797615034310.jpg",
+      "clinicianPhotoUrl": "/src/assets/images/clinician_maya_lin_1797615034310.webp",
       "clinicianCategory": "Clinical Psychologist",
       "dateISO": "2026-12-19",
       "startTime": "14:00",
@@ -581,7 +584,8 @@
       "receiptId": "RCP-2026-8901",
       "colorTone": "rose",
       "createdAt": "2026-12-18T08:15:00.000Z",
-      "updatedAt": "2026-12-18T08:15:00.000Z"
+      "updatedAt": "2026-12-18T08:15:00.000Z",
+      "paymentTransactionId": "pay_seed_appt_104"
     },
     {
       "id": "appt_1797673027602",
@@ -589,7 +593,7 @@
       "patientName": "Chloe Brooke",
       "clinicianId": "clin_elena_rostova",
       "clinicianName": "Elena Rostova, LMFT",
-      "clinicianPhotoUrl": "/src/assets/images/clinician_elena_rostova_1797615034155.jpg",
+      "clinicianPhotoUrl": "/src/assets/images/clinician_elena_rostova_1797615034155.webp",
       "clinicianCategory": "Psychotherapist",
       "dateISO": "2026-12-18",
       "startTime": "10:00",
@@ -606,9 +610,192 @@
       "receiptId": "RCP-2026-5120",
       "colorTone": "amber",
       "createdAt": "2026-12-19T09:37:07.602Z",
+      "updatedAt": "2026-12-19T09:37:07.602Z",
+      "paymentTransactionId": "pay_seed_appt_1797673027602"
+    }
+  ],
+  "paymentTransactions": [
+    {
+      "id": "pay_seed_appt_101",
+      "receiptId": "RCP-2026-8812",
+      "appointmentId": "appt_101",
+      "patientId": "patient_chloe",
+      "clinicianId": "clin_maya_lin",
+      "clinicianName": "Dr. Maya Lin, RPsy",
+      "currency": "USD",
+      "rateTier": "student",
+      "baseFeeCents": 8500,
+      "discountCents": 4000,
+      "subsidyCents": 0,
+      "platformFeeCents": 0,
+      "clinicianPayoutCents": 4500,
+      "grossPaidCents": 4500,
+      "refundedCents": 0,
+      "netRetainedCents": 4500,
+      "status": "held_in_escrow",
+      "provider": "aven_escrow_sandbox",
+      "integrityDigest": "8cd4a33c92ee39e915c246b5d9bfb9d5677b077e7f86a5c3160929d4e9b4c8e6",
+      "refundPolicySummary": "Free cancellation or reschedule up to 12 hours before session.",
+      "events": [
+        {
+          "id": "ev_9162491b7680",
+          "timestamp": "2026-12-15T14:20:00.000Z",
+          "type": "escrow_held",
+          "amountCents": 4500,
+          "actorRole": "patient",
+          "note": "Initial session fee recorded in escrow ledger."
+        }
+      ],
+      "createdAt": "2026-12-15T14:20:00.000Z",
+      "updatedAt": "2026-12-15T14:25:00.000Z"
+    },
+    {
+      "id": "pay_seed_appt_102",
+      "receiptId": "RCP-2026-8840",
+      "appointmentId": "appt_102",
+      "patientId": "patient_chloe",
+      "clinicianId": "clin_marcus_vance",
+      "clinicianName": "Dr. Marcus Vance, PhD",
+      "currency": "USD",
+      "rateTier": "student",
+      "baseFeeCents": 9000,
+      "discountCents": 4000,
+      "subsidyCents": 0,
+      "platformFeeCents": 0,
+      "clinicianPayoutCents": 5000,
+      "grossPaidCents": 5000,
+      "refundedCents": 0,
+      "netRetainedCents": 5000,
+      "status": "held_in_escrow",
+      "provider": "aven_escrow_sandbox",
+      "integrityDigest": "80b09797cea6841345307367d23712d5ca039f9fa334decaec49c9f758cd86d2",
+      "refundPolicySummary": "Free cancellation or reschedule up to 12 hours before session.",
+      "events": [
+        {
+          "id": "ev_e058bd135a39",
+          "timestamp": "2026-12-16T09:10:00.000Z",
+          "type": "escrow_held",
+          "amountCents": 5000,
+          "actorRole": "patient",
+          "note": "Initial session fee recorded in escrow ledger."
+        }
+      ],
+      "createdAt": "2026-12-16T09:10:00.000Z",
+      "updatedAt": "2026-12-16T09:15:00.000Z"
+    },
+    {
+      "id": "pay_seed_appt_103",
+      "receiptId": "RCP-2026-8790",
+      "appointmentId": "appt_103",
+      "patientId": "patient_chloe",
+      "clinicianId": "clin_elena_rostova",
+      "clinicianName": "Elena Rostova, LMFT",
+      "currency": "USD",
+      "rateTier": "student",
+      "baseFeeCents": 8000,
+      "discountCents": 3500,
+      "subsidyCents": 0,
+      "platformFeeCents": 0,
+      "clinicianPayoutCents": 4500,
+      "grossPaidCents": 4500,
+      "refundedCents": 0,
+      "netRetainedCents": 4500,
+      "status": "captured_to_clinician",
+      "provider": "aven_escrow_sandbox",
+      "integrityDigest": "46685fcbde8b202909e91e89b10c4dff52791cb88ada7eed4316c14e63582a27",
+      "refundPolicySummary": "Completed consultation.",
+      "events": [
+        {
+          "id": "ev_f05f57258416",
+          "timestamp": "2026-12-10T11:00:00.000Z",
+          "type": "escrow_held",
+          "amountCents": 4500,
+          "actorRole": "patient",
+          "note": "Initial session fee recorded in escrow ledger."
+        },
+        {
+          "id": "ev_bbc4e50be3e1",
+          "timestamp": "2026-12-17T16:00:00.000Z",
+          "type": "payout_released",
+          "amountCents": 4500,
+          "actorRole": "system",
+          "note": "Released following completed consultation."
+        }
+      ],
+      "createdAt": "2026-12-10T11:00:00.000Z",
+      "updatedAt": "2026-12-17T16:00:00.000Z"
+    },
+    {
+      "id": "pay_seed_appt_104",
+      "receiptId": "RCP-2026-8901",
+      "appointmentId": "appt_104",
+      "patientId": "patient_jordan",
+      "clinicianId": "clin_maya_lin",
+      "clinicianName": "Dr. Maya Lin, RPsy",
+      "currency": "USD",
+      "rateTier": "student",
+      "baseFeeCents": 8500,
+      "discountCents": 4000,
+      "subsidyCents": 0,
+      "platformFeeCents": 0,
+      "clinicianPayoutCents": 4500,
+      "grossPaidCents": 4500,
+      "refundedCents": 0,
+      "netRetainedCents": 4500,
+      "status": "held_in_escrow",
+      "provider": "aven_escrow_sandbox",
+      "integrityDigest": "a7863ce8b95a2a2c3ad6e82f6828554ac537c1082d349db558b18f4aa3e038ec",
+      "refundPolicySummary": "Pending clinician acceptance.",
+      "events": [
+        {
+          "id": "ev_4eba929e1e49",
+          "timestamp": "2026-12-18T08:15:00.000Z",
+          "type": "escrow_held",
+          "amountCents": 4500,
+          "actorRole": "patient",
+          "note": "Initial session fee recorded in escrow ledger."
+        }
+      ],
+      "createdAt": "2026-12-18T08:15:00.000Z",
+      "updatedAt": "2026-12-18T08:15:00.000Z"
+    },
+    {
+      "id": "pay_seed_appt_1797673027602",
+      "receiptId": "RCP-2026-5120",
+      "appointmentId": "appt_1797673027602",
+      "patientId": "patient_chloe",
+      "clinicianId": "clin_elena_rostova",
+      "clinicianName": "Elena Rostova, LMFT",
+      "currency": "USD",
+      "rateTier": "student",
+      "baseFeeCents": 8000,
+      "discountCents": 3500,
+      "subsidyCents": 0,
+      "platformFeeCents": 0,
+      "clinicianPayoutCents": 4500,
+      "grossPaidCents": 4500,
+      "refundedCents": 0,
+      "netRetainedCents": 4500,
+      "status": "held_in_escrow",
+      "provider": "aven_escrow_sandbox",
+      "integrityDigest": "26d065aabe43e949e420115a704968e406ed791e3ca1fc39b86aed7300b564b4",
+      "refundPolicySummary": "Free cancellation or rescheduling up to 12 hours before your session. Full refund if the clinician cancels.",
+      "events": [
+        {
+          "id": "ev_a1953013e930",
+          "timestamp": "2026-12-19T09:37:07.602Z",
+          "type": "escrow_held",
+          "amountCents": 4500,
+          "actorRole": "patient",
+          "note": "Initial session fee recorded in escrow ledger."
+        }
+      ],
+      "createdAt": "2026-12-19T09:37:07.602Z",
       "updatedAt": "2026-12-19T09:37:07.602Z"
     }
   ],
+  "idempotencyRecords": {},
+  "processedWebhookEvents": [],
   "journalEntries": [
     {
       "id": "jrn_1",
@@ -620,20 +807,6 @@
       "promptUsed": "What helped you feel grounded today?",
       "content": "Finished my morning outline without checking social feeds for the first hour. Felt noticeably calmer before my afternoon lecture and went for a short walk.",
       "sharedWithClinician": true,
-      "dayScore": {
-        "score": 82,
-        "emoji": "👍",
-        "title": "Intentional Start & Healthy Balance",
-        "summary": "You created space for focused academic progress before opening social media and paired your effort with a restorative walk.",
-        "strength": "You protected your first hour of the morning from distraction and followed through on your outline.",
-        "improvements": [
-          "Keep your phone in another room during your first 45-minute study block tomorrow.",
-          "Set a consistent 20-minute evening wind-down cue before bed.",
-          "Write down one small win right after finishing class."
-        ],
-        "tomorrow_challenge": "Start your day with a 30-minute phone-free morning block before checking feeds.",
-        "encouragement": "Steady, realistic habits like today build calm momentum over time."
-      },
       "createdAt": "2026-12-17T20:15:00.000Z"
     },
     {
@@ -907,10 +1080,59 @@
       "resourceId": "appt_1797673027602",
       "allowed": true,
       "reason": "Booked 2026-12-18 10:00 with clin_elena_rostova"
+    },
+    {
+      "id": "aud_1797947021219_at0f2",
+      "timestamp": "2026-12-22T13:43:41.219Z",
+      "actorRole": "patient",
+      "actorId": "patient_chloe",
+      "action": "RECORD_PRIVACY_CONSENT",
+      "resourceType": "auth",
+      "resourceId": "patient_chloe",
+      "allowed": true,
+      "reason": "Cookie consent recorded (essential_only) at 2026-12-22T13:43:41.212Z."
+    },
+    {
+      "id": "aud_1797949339661_i8nnq",
+      "timestamp": "2026-12-22T14:22:19.661Z",
+      "actorRole": "patient",
+      "actorId": "patient_chloe",
+      "action": "RECORD_PRIVACY_CONSENT",
+      "resourceType": "auth",
+      "resourceId": "patient_chloe",
+      "allowed": true,
+      "reason": "Cookie consent recorded (essential_only) at 2026-12-22T14:22:19.659Z."
+    },
+    {
+      "id": "aud_1797949636911_xpqvv",
+      "timestamp": "2026-12-22T14:27:16.911Z",
+      "actorRole": "patient",
+      "actorId": "patient_chloe",
+      "action": "RECORD_PRIVACY_CONSENT",
+      "resourceType": "auth",
+      "resourceId": "patient_chloe",
+      "allowed": true,
+      "reason": "Cookie consent recorded (essential_only) at 2026-12-22T14:27:16.910Z."
+    },
+    {
+      "id": "aud_1797949734404_ioztm",
+      "timestamp": "2026-12-22T14:28:54.404Z",
+      "actorRole": "patient",
+      "actorId": "patient_chloe",
+      "action": "RECORD_PRIVACY_CONSENT",
+      "resourceType": "auth",
+      "resourceId": "patient_chloe",
+      "allowed": true,
+      "reason": "Cookie consent recorded (essential_only) at 2026-12-22T14:28:54.401Z."
     }
   ],
   "savedResourceIds": [
     "mod_social_media",
     "mod_academic_pressure"
-  ]
+  ],
+  "savedClinicianIds": [
+    "clin_maya_lin"
+  ],
+  "workspaceAuth": null,
+  "pendingGuardianConsent": null
 }

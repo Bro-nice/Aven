@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Check, Lock, Shield, Sparkles, ArrowRight } from 'lucide-react';
+import { Check, Heart, Lock, Shield, ArrowRight } from 'lucide-react';
 import type { AgeGroup, ConsultationMode, PatientProfile } from '../lib/types';
 import { evaluateSafeguarding } from '../lib/safeguarding';
 
@@ -318,7 +318,7 @@ export const OnboardingModal: React.FC<OnboardingModalProps> = ({
                   className="mt-1 rounded border-slate-300 text-[#2B6BF3]"
                 />
                 <span className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
-                  I understand how confidentiality and safeguarding limits work on Aven, that Aven never sells emotional data or uses it for advertising, and that AI tools are educational—not a substitute for human care.
+                  I understand how confidentiality and safeguarding limits work on Aven, that Aven never sells emotional data or uses it for advertising, and that self-guided lessons support—never replace—care from a licensed human professional.
                 </span>
               </label>
             </div>
@@ -336,7 +336,7 @@ export const OnboardingModal: React.FC<OnboardingModalProps> = ({
             </button>
           ) : (
             <span className="text-xs text-slate-400 flex items-center gap-1">
-              <Sparkles className="w-3.5 h-3.5" /> No pressure — change anytime
+              <Heart className="w-3.5 h-3.5" /> No pressure — change anytime
             </span>
           )}
 

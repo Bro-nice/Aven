@@ -197,7 +197,10 @@ export const ConsultationRoomModal: React.FC<ConsultationRoomModalProps> = ({
           <div className="flex items-center gap-3">
             <img
               src={appointment.clinicianPhotoUrl}
-              alt={appointment.clinicianName}
+              alt={`Portrait of ${appointment.clinicianName}`}
+              width={36}
+              height={36}
+              decoding="async"
               referrerPolicy="no-referrer"
               className="w-9 h-9 rounded-full object-cover"
             />
@@ -273,7 +276,10 @@ export const ConsultationRoomModal: React.FC<ConsultationRoomModalProps> = ({
             <div className="relative flex-1 min-h-[260px] rounded-3xl bg-slate-950 border border-slate-800 flex flex-col items-center justify-center p-6 text-center overflow-hidden">
               <img
                 src={appointment.clinicianPhotoUrl}
-                alt={appointment.clinicianName}
+                alt={`Portrait of ${appointment.clinicianName}`}
+                width={112}
+                height={112}
+                decoding="async"
                 referrerPolicy="no-referrer"
                 className={`w-28 h-28 rounded-full object-cover ring-4 ring-slate-800 transition-opacity ${
                   connectionState === 'reconnecting' ? 'opacity-40' : 'opacity-100'

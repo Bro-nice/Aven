@@ -19,8 +19,8 @@ export interface TimelineDayPoint {
 
 export interface MoodJourneyAnalytics {
   totalEntriesInRange: number;
+  sharedWithClinicianCount: number;
   averageVisualMood: number | null;
-  averageDayScore: number | null;
   streakDays: number;
   breakdown: MoodBreakdownItem[];
   sevenDayStrip: TimelineDayPoint[];
@@ -69,6 +69,7 @@ export function computeMoodJourneyAnalytics(
   }
 
   const total = inRange.length;
+  const sharedWithClinicianCount = inRange.filter((e) => e.sharedWithClinician).length;
   const breakdown: MoodBreakdownItem[] = Array.from(counts.entries())
     .map(([label, meta]) => ({
       label,
@@ -120,15 +121,6 @@ export function computeMoodJourneyAnalytics(
         )
       : null;
 
-  const scoredEntries = inRange.filter((e) => e.dayScore && Number.isFinite(e.dayScore.score));
-  const averageDayScore =
-    scoredEntries.length > 0
-      ? Math.round(
-          scoredEntries.reduce((acc, e) => acc + (e.dayScore?.score || 0), 0) /
-            scoredEntries.length
-        )
-      : null;
-
   const dominantMood = breakdown[0] ?? null;
 
   let insightSummary: string;
@@ -147,78 +139,12 @@ export function computeMoodJourneyAnalytics(
 
   return {
     totalEntriesInRange: total,
+    sharedWithClinicianCount,
     averageVisualMood,
-    averageDayScore,
     streakDays,
     breakdown,
     sevenDayStrip,
     dominantMood,
     insightSummary,
-  };
-}
-
-export function getLatestTomorrowChallenge(entries: JournalEntry[]): {
-  challenge: string;
-  fromDateISO: string;
-  entryId: string;
-  completed: boolean;
-} | null {
-  const sorted = [...entries].sort((a, b) => b.createdAt.localeCompare(a.createdAt));
-  for (const e of sorted) {
-    if (e.dayScore?.tomorrow_challenge) {
-      return {
-        challenge: e.dayScore.tomorrow_challenge,
-        fromDateISO: e.dateISO,
-        entryId: e.id,
-        completed: Boolean(e.challengeCompleted),
-      };
-    }
-  }
-  return null;
-}
-
-export function getDayScoreTone(score: number): {
-  label: string;
-  stroke: string;
-  textClass: string;
-  bgClass: string;
-} {
-  if (score >= 90) {
-    return {
-      label: 'Exceptional Day',
-      stroke: '#10B981',
-      textClass: 'text-emerald-700 dark:text-emerald-300',
-      bgClass: 'bg-emerald-50 dark:bg-emerald-950/40',
-    };
-  }
-  if (score >= 75) {
-    return {
-      label: 'Strong Day',
-      stroke: '#2B6BF3',
-      textClass: 'text-[#2B6BF3] dark:text-blue-300',
-      bgClass: 'bg-blue-50 dark:bg-blue-950/40',
-    };
-  }
-  if (score >= 60) {
-    return {
-      label: 'Decent Day',
-      stroke: '#0EA5E9',
-      textClass: 'text-sky-700 dark:text-sky-300',
-      bgClass: 'bg-sky-50 dark:bg-sky-950/40',
-    };
-  }
-  if (score >= 40) {
-    return {
-      label: 'Building Momentum',
-      stroke: '#F59E0B',
-      textClass: 'text-amber-700 dark:text-amber-300',
-      bgClass: 'bg-amber-50 dark:bg-amber-950/40',
-    };
-  }
-  return {
-    label: 'Heavy Day — Be Kind',
-    stroke: '#8B5CF6',
-    textClass: 'text-purple-700 dark:text-purple-300',
-    bgClass: 'bg-purple-50 dark:bg-purple-950/40',
   };
 }

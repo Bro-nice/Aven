@@ -62,8 +62,8 @@ export const TopNav: React.FC<TopNavProps> = ({
 
   return (
     <>
-      <header className="sticky top-0 z-30 pt-3 px-4 sm:px-6 lg:px-8">
-        <div className="max-w-7xl mx-auto rounded-full bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border border-slate-200/80 dark:border-slate-800 shadow-[0_4px_24px_rgba(15,23,42,0.05)] px-3 sm:px-6 py-2.5 flex items-center justify-between gap-2 sm:gap-6">
+      <header className="sticky top-0 z-30 pt-3 pb-2 px-4 sm:px-6 lg:px-8 bg-gradient-to-b from-[#F4F6FB] via-[#F4F6FB]/90 to-transparent dark:from-[#0B1120] dark:via-[#0B1120]/90 pointer-events-none">
+        <div className="pointer-events-auto max-w-7xl mx-auto rounded-full bg-white/95 dark:bg-slate-900/95 backdrop-blur-xl border border-slate-200/80 dark:border-slate-800/90 shadow-[0_2px_8px_rgba(15,23,42,0.03),0_10px_30px_rgba(15,23,42,0.055)] dark:shadow-[0_10px_32px_rgba(0,0,0,0.35)] px-3 sm:px-5 py-2 flex items-center justify-between gap-2 sm:gap-6">
           {/* Zone 1: Brand Wordmark */}
           <button
             type="button"
@@ -86,7 +86,7 @@ export const TopNav: React.FC<TopNavProps> = ({
           {/* Zone 2: Clean Centered Nav Links */}
           <nav
             aria-label="Primary navigation"
-            className="hidden md:flex items-center gap-1 bg-slate-100/80 dark:bg-slate-800/70 rounded-full p-1"
+            className="hidden lg:flex items-center gap-1 bg-slate-100/80 dark:bg-slate-800/70 rounded-full p-1"
           >
             {navItems.map((item) => {
               const active = activeTab === item.id;
@@ -94,11 +94,12 @@ export const TopNav: React.FC<TopNavProps> = ({
                 <button
                   key={item.id}
                   type="button"
+                  aria-current={active ? 'page' : undefined}
                   onClick={() => onSelectTab(item.id)}
-                  className={`px-4 py-1.5 rounded-full text-sm font-medium whitespace-nowrap shrink-0 transition-colors ${
+                  className={`min-h-[40px] px-4 py-1.5 rounded-full text-sm font-medium whitespace-nowrap shrink-0 transition-colors ${
                     active
-                      ? 'bg-[#2B6BF3] text-white shadow-sm'
-                      : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white'
+                      ? 'bg-[#2B6BF3] text-white shadow-[0_2px_10px_rgba(43,107,243,0.3)]'
+                      : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-white/60 dark:hover:bg-slate-700/40'
                   }`}
                 >
                   {item.label}
@@ -108,13 +109,13 @@ export const TopNav: React.FC<TopNavProps> = ({
           </nav>
 
           {/* Zone 3: Utilities + Primary Talk Now Action */}
-          <div ref={notifRef} className="flex items-center gap-1 sm:gap-2 shrink-0 relative">
+          <div ref={notifRef} className="flex items-center gap-0.5 sm:gap-1.5 shrink-0 relative">
             <button
               type="button"
               onClick={onQuickHide}
               title="Quick Hide screen (Shift + Esc)"
               aria-label="Quick Hide screen for privacy"
-              className="min-h-[38px] min-w-[38px] rounded-full flex items-center justify-center text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
+              className="min-h-[44px] min-w-[44px] rounded-full flex items-center justify-center text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
             >
               <EyeOff className="w-4 h-4" />
             </button>
@@ -123,7 +124,7 @@ export const TopNav: React.FC<TopNavProps> = ({
               type="button"
               onClick={onToggleDark}
               aria-label={darkMode ? 'Switch to light theme' : 'Switch to dark theme'}
-              className="min-h-[38px] min-w-[38px] rounded-full flex items-center justify-center text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
+              className="min-h-[44px] min-w-[44px] rounded-full flex items-center justify-center text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
             >
               {darkMode ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
             </button>
@@ -133,11 +134,11 @@ export const TopNav: React.FC<TopNavProps> = ({
               onClick={() => setNotifOpen((o) => !o)}
               aria-expanded={notifOpen}
               aria-label={`Notifications (${unreadCount} unread)`}
-              className="relative min-h-[38px] min-w-[38px] rounded-full flex items-center justify-center text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
+              className="relative min-h-[44px] min-w-[44px] rounded-full flex items-center justify-center text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
             >
               <Bell className="w-4 h-4" />
               {unreadCount > 0 && (
-                <span className="absolute top-2 right-2 w-2 h-2 rounded-full bg-rose-500" />
+                <span className="absolute top-2.5 right-2.5 w-2 h-2 rounded-full bg-rose-500 ring-2 ring-white dark:ring-slate-900" />
               )}
             </button>
 
@@ -145,7 +146,7 @@ export const TopNav: React.FC<TopNavProps> = ({
               type="button"
               onClick={() => onSelectTab('profile')}
               aria-label={`Profile settings for ${patientName}`}
-              className={`md:hidden min-h-[38px] min-w-[38px] rounded-full flex items-center justify-center transition-colors ${
+              className={`lg:hidden min-h-[44px] min-w-[44px] rounded-full flex items-center justify-center transition-colors ${
                 activeTab === 'profile'
                   ? 'bg-[#2B6BF3] text-white'
                   : 'text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800'
@@ -157,9 +158,9 @@ export const TopNav: React.FC<TopNavProps> = ({
             <button
               type="button"
               onClick={onTalkNow}
-              className="hidden sm:inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-[#2B6BF3] hover:bg-blue-700 text-white text-xs font-semibold shadow-sm transition-colors whitespace-nowrap shrink-0"
+              className="hidden sm:inline-flex items-center gap-1.5 min-h-[40px] px-5 py-2 rounded-full bg-[#2B6BF3] hover:bg-blue-700 text-white text-xs font-semibold shadow-[0_2px_10px_rgba(43,107,243,0.28)] transition-all whitespace-nowrap shrink-0"
             >
-              Talk to Someone
+              Talk Now
             </button>
 
             {notifOpen && (
@@ -210,7 +211,7 @@ export const TopNav: React.FC<TopNavProps> = ({
       {/* Mobile Bottom Tab Bar with safe-area padding */}
       <nav
         aria-label="Mobile navigation"
-        className="md:hidden fixed bottom-0 left-0 right-0 z-40 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border-t border-slate-200 dark:border-slate-800 px-2 pt-1 pb-1 safe-pb min-h-[64px] grid grid-cols-5 items-center"
+        className="lg:hidden fixed bottom-0 left-0 right-0 z-40 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border-t border-slate-200 dark:border-slate-800 px-2 pt-1 pb-1 safe-pb min-h-[64px] grid grid-cols-5 items-center"
       >
         <button
           type="button"

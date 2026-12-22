@@ -23,7 +23,6 @@ import {
   isValidEmail,
   isValidHHMM,
   isValidISODate,
-  normalizeDayScoreResult,
   validateAvailabilityUpdate,
 } from './validation';
 import {
@@ -34,11 +33,7 @@ import {
   generateAppointmentsCSV,
   shiftMonthYear,
 } from './calendar';
-import {
-  computeMoodJourneyAnalytics,
-  getDayScoreTone,
-  getLatestTomorrowChallenge,
-} from './analytics';
+import { computeMoodJourneyAnalytics } from './analytics';
 import { detectCrisisSignals } from './safety';
 import { hasSlotConflict, isSlotAvailableForClinician } from './booking';
 import { SEED_APPOINTMENTS, SEED_CLINICIANS, SEED_JOURNAL_ENTRIES } from './seedData';
@@ -105,7 +100,7 @@ test('scrypt hashing, opaque receipt IDs, token hashing, and rate limiting work 
   assert.equal(limiter.allow('ip1', 1200).allowed, true);
 });
 
-test('validation helpers enforce strict state transitions, dates, times, and DayScore clamping', () => {
+test('validation helpers enforce strict state transitions, dates, and times', () => {
   assert.equal(canTransitionAppointmentStatus('pending', 'confirmed'), true);
   assert.equal(canTransitionAppointmentStatus('cancelled', 'confirmed'), false);
   assert.equal(canTransitionAppointmentStatus('completed', 'cancelled'), false);
@@ -122,20 +117,6 @@ test('validation helpers enforce strict state transitions, dates, times, and Day
   assert.equal(validateAvailabilityUpdate({ startHour: 18, endHour: 9 }).ok, false);
   assert.equal(validateAvailabilityUpdate({ priceStandard: -5 }).ok, false);
   assert.equal(validateAvailabilityUpdate({ startHour: 9, endHour: 17, priceStandard: 80 }).ok, true);
-
-  const normalized = normalizeDayScoreResult({
-    score: 145,
-    emoji: '🚀',
-    title: 'Strong focus',
-    summary: 'You stayed consistent.',
-    strength: 'Consistency',
-    improvements: ['Start earlier tomorrow'],
-    tomorrow_challenge: 'One 45-minute block before noon.',
-    encouragement: 'Keep going steadily.',
-  });
-  assert.equal(normalized?.score, 100);
-  assert.equal(normalizeDayScoreResult({ score: 'NaN' }), null);
-  assert.equal(normalizeDayScoreResult({ score: 50, title: '' }), null);
 });
 
 test('booking guards reject non-positive or malformed duration and time inputs', () => {
@@ -169,24 +150,22 @@ test('calendar helpers produce accurate month grids, discreet ICS invites, and s
   assert.ok(csv.includes(`"'=CMD|""/C calc""!A0"`));
 });
 
-test('analytics computes dynamic percentages, streaks, latest challenge, and DayScore tones', () => {
+test('analytics computes dynamic percentages, streaks, and clinician-shared note counts', () => {
   const emptyStats = computeMoodJourneyAnalytics([], 'Weekly', '2026-12-18');
   assert.equal(emptyStats.totalEntriesInRange, 0);
+  assert.equal(emptyStats.sharedWithClinicianCount, 0);
   assert.equal(emptyStats.averageVisualMood, null);
   assert.equal(emptyStats.streakDays, 0);
 
   const seeded = computeMoodJourneyAnalytics(SEED_JOURNAL_ENTRIES, 'Monthly', '2026-12-18');
   assert.equal(seeded.totalEntriesInRange, SEED_JOURNAL_ENTRIES.length);
+  assert.equal(
+    seeded.sharedWithClinicianCount,
+    SEED_JOURNAL_ENTRIES.filter((e) => e.sharedWithClinician).length
+  );
   assert.ok(seeded.breakdown.length > 0);
   assert.equal(seeded.sevenDayStrip.length, 7);
   assert.match(seeded.insightSummary, /equally often/);
-
-  const challenge = getLatestTomorrowChallenge(SEED_JOURNAL_ENTRIES);
-  if (challenge) {
-    assert.ok(challenge.challenge.length > 0);
-  }
-  assert.equal(getDayScoreTone(92).label, 'Exceptional Day');
-  assert.equal(getDayScoreTone(48).label, 'Building Momentum');
 });
 
 test('crisis detection catches subtle and multilingual markers without flagging routine stress', () => {

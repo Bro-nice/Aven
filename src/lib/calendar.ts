@@ -1,5 +1,6 @@
-import type { Appointment } from './types';
-import { escapeCsvCell } from './sanitize';
+import type { Appointment, PaymentTransaction } from './types.ts';
+import { escapeCsvCell } from './sanitize.ts';
+
 
 export const DAY_LABELS = ['SUN', 'MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT'] as const;
 export const MONTH_NAMES = [
@@ -184,23 +185,49 @@ export function generateAppointmentICS(
 /**
  * Generates a formula-safe CSV export of appointment receipts.
  */
-export function generateAppointmentsCSV(appointments: Appointment[]): string {
-  const header = ['ReceiptID', 'Date', 'Time', 'Clinician', 'Mode', 'Status', 'AmountUSD', 'PaymentStatus']
+export function generateAppointmentsCSV(
+  appointments: Appointment[],
+  paymentTransactions: PaymentTransaction[] = []
+): string {
+  const txByAppt = new Map(paymentTransactions.map((t) => [t.appointmentId, t]));
+  const header = [
+    'ReceiptID',
+    'TransactionID',
+    'Date',
+    'Time',
+    'Clinician',
+    'Mode',
+    'Status',
+    'RateTier',
+    'AmountUSD',
+    'RefundedUSD',
+    'NetUSD',
+    'PaymentStatus',
+  ]
     .map(escapeCsvCell)
     .join(',');
-  const rows = appointments.map((a) =>
-    [
+  const rows = appointments.map((a) => {
+    const tx = txByAppt.get(a.id);
+    const gross = tx ? (tx.grossPaidCents / 100).toFixed(2) : a.pricePaid.toFixed(2);
+    const refunded = tx ? (tx.refundedCents / 100).toFixed(2) : a.paymentStatus === 'refunded' ? a.pricePaid.toFixed(2) : '0.00';
+    const net = tx ? (tx.netRetainedCents / 100).toFixed(2) : a.paymentStatus === 'refunded' ? '0.00' : a.pricePaid.toFixed(2);
+    return [
       a.receiptId,
+      tx?.id || '',
       a.dateISO,
       a.startTime,
       a.clinicianName,
       a.mode,
       a.status,
-      a.pricePaid,
-      a.paymentStatus,
+      tx?.rateTier || (a.studentDiscountApplied ? 'student' : 'standard'),
+      gross,
+      refunded,
+      net,
+      tx?.status || a.paymentStatus,
     ]
       .map(escapeCsvCell)
-      .join(',')
-  );
+      .join(',');
+  });
   return [header, ...rows].join('\n');
 }
+

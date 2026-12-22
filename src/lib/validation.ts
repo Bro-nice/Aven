@@ -2,7 +2,6 @@ import type {
   AgeGroup,
   AppointmentStatus,
   ConsultationMode,
-  DayScoreResult,
   JournalEntry,
 } from './types.ts';
 
@@ -185,43 +184,4 @@ export function validateAvailabilityUpdate(body: Record<string, unknown>): {
   }
 
   return { ok: true, data };
-}
-
-/**
- * Strictly validate and normalize AI DayScore output so malformed model output
- * can never crash the UI or render out-of-range scores.
- */
-export function normalizeDayScoreResult(raw: unknown): DayScoreResult | null {
-  if (!raw || typeof raw !== 'object') return null;
-  const obj = raw as Record<string, unknown>;
-
-  const numericScore = Number(obj.score);
-  if (!Number.isFinite(numericScore)) return null;
-  const score = Math.max(0, Math.min(100, Math.round(numericScore)));
-
-  const emoji = sanitizeString(obj.emoji, 12) || '🙂';
-  const title = sanitizeString(obj.title, 120);
-  const summary = sanitizeString(obj.summary, 800);
-  const strength = sanitizeString(obj.strength, 400);
-  const tomorrow_challenge = sanitizeString(obj.tomorrow_challenge, 320);
-  const encouragement = sanitizeString(obj.encouragement, 320);
-  const improvements = sanitizeStringArray(obj.improvements, 5, 280);
-
-  if (!title || !summary || !strength || !tomorrow_challenge || !encouragement) {
-    return null;
-  }
-
-  return {
-    score,
-    emoji,
-    title,
-    summary,
-    strength,
-    improvements:
-      improvements.length >= 1
-        ? improvements
-        : ['Choose one small, realistic priority for tomorrow morning before checking feeds.'],
-    tomorrow_challenge,
-    encouragement,
-  };
 }

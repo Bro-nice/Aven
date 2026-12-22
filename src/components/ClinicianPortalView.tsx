@@ -21,8 +21,14 @@ import type {
   CarePlan,
   Clinician,
   JournalEntry,
+  PaymentTransaction,
   UserRole,
 } from '../lib/types';
+import {
+  formatCents,
+  getPaymentStatusLabel,
+  summarizeClinicianPayouts,
+} from '../lib/payments';
 
 interface ClinicianPortalViewProps {
   clinicians: Clinician[];
@@ -57,11 +63,14 @@ export const ClinicianPortalView: React.FC<ClinicianPortalViewProps> = ({
   const [switchModalOpen, setSwitchModalOpen] = useState(false);
 
   // Portal data
-  const [tab, setTab] = useState<'requests' | 'availability' | 'patients' | 'security'>('requests');
+  const [tab, setTab] = useState<'requests' | 'payouts' | 'availability' | 'patients' | 'security'>('requests');
   const [clinicianAppointments, setClinicianAppointments] = useState<Appointment[]>([]);
+  const [paymentTransactions, setPaymentTransactions] = useState<PaymentTransaction[]>([]);
   const [portalClinicians, setPortalClinicians] = useState<Clinician[]>(clinicians);
   const [auditLogs, setAuditLogs] = useState<AuditLogEntry[]>([]);
   const [statusMessage, setStatusMessage] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
+  const [txVerifyMap, setTxVerifyMap] = useState<Record<string, { ok: boolean; valid?: boolean; digestPreview?: string; error?: string }>>({});
+  const [confirmRefundTxId, setConfirmRefundTxId] = useState<string | null>(null);
 
   // Authorized Patient Record state
   const [sharedJournals, setSharedJournals] = useState<JournalEntry[]>([]);
@@ -97,6 +106,9 @@ export const ClinicianPortalView: React.FC<ClinicianPortalViewProps> = ({
     setPatientCarePlan(null);
     setRbacMessage(null);
     setClinicianAppointments([]);
+    setPaymentTransactions([]);
+    setTxVerifyMap({});
+    setConfirmRefundTxId(null);
     setAuditLogs([]);
     setStatusMessage(null);
   }, []);
@@ -156,6 +168,7 @@ export const ClinicianPortalView: React.FC<ClinicianPortalViewProps> = ({
       }
       const data = await resp.json();
       setClinicianAppointments(Array.isArray(data.appointments) ? data.appointments : []);
+      setPaymentTransactions(Array.isArray(data.paymentTransactions) ? data.paymentTransactions : []);
       if (Array.isArray(data.clinicians)) setPortalClinicians(data.clinicians);
       setAuditLogs(Array.isArray(data.auditLogs) ? data.auditLogs : []);
     } catch {
@@ -398,9 +411,51 @@ export const ClinicianPortalView: React.FC<ClinicianPortalViewProps> = ({
     await loadClinicianData();
   };
 
-  const totalEarnings = clinicianAppointments
-    .filter((a) => a.status !== 'cancelled')
-    .reduce((sum, a) => sum + a.pricePaid, 0);
+  const handleReleasePayout = async (txId: string) => {
+    const resp = await authedFetch(`/api/payments/${encodeURIComponent(txId)}/release`, {
+      method: 'POST',
+    });
+    const data = await resp.json().catch(() => ({}));
+    if (!resp.ok) {
+      setStatusMessage({ type: 'error', text: data.error || 'Could not release escrow payout.' });
+      return;
+    }
+    setStatusMessage({ type: 'success', text: `Released payout for receipt ${data.transaction?.receiptId}.` });
+    await onRefreshBootstrap();
+    await loadClinicianData();
+  };
+
+  const handleRefundPayment = async (txId: string) => {
+    const resp = await authedFetch(`/api/payments/${encodeURIComponent(txId)}/refund`, {
+      method: 'POST',
+      body: JSON.stringify({ reason: 'Full refund issued from workspace ledger.' }),
+    });
+    const data = await resp.json().catch(() => ({}));
+    if (!resp.ok) {
+      setStatusMessage({ type: 'error', text: data.error || 'Could not issue refund.' });
+      return;
+    }
+    setConfirmRefundTxId(null);
+    setStatusMessage({ type: 'success', text: `Refund recorded for receipt ${data.transaction?.receiptId}.` });
+    await onRefreshBootstrap();
+    await loadClinicianData();
+  };
+
+  const handleVerifyReceipt = async (txId: string) => {
+    const resp = await authedFetch(`/api/payments/${encodeURIComponent(txId)}/verify`);
+    const data = await resp.json().catch(() => ({}));
+    if (!resp.ok) {
+      setTxVerifyMap((prev) => ({ ...prev, [txId]: { ok: false, error: data.error || 'Failed.' } }));
+      return;
+    }
+    setTxVerifyMap((prev) => ({
+      ...prev,
+      [txId]: { ok: true, valid: Boolean(data.valid), digestPreview: data.digestPreview },
+    }));
+  };
+
+  const payoutSummary = summarizeClinicianPayouts(paymentTransactions);
+  const totalEarnings = formatCents(payoutSummary.netPayoutCents);
 
   const renderHeader = () => (
     <header className="bg-white dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800 px-4 sm:px-8 py-3.5">
@@ -635,7 +690,7 @@ export const ClinicianPortalView: React.FC<ClinicianPortalViewProps> = ({
             <p className="text-xs text-slate-500">Session Payouts (Period)</p>
             <p className="text-2xl font-bold font-mono-tabular mt-1 flex items-center gap-1">
               <DollarSign className="w-5 h-5 text-[#2B6BF3]" />
-              {totalEarnings}
+              {totalEarnings.replace('$', '')}
             </p>
           </div>
           <div className="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 p-5 flex items-center justify-between">
@@ -670,6 +725,7 @@ export const ClinicianPortalView: React.FC<ClinicianPortalViewProps> = ({
           {(
             [
               { id: 'requests', label: 'Requests & Schedule' },
+              { id: 'payouts', label: 'Payouts & Ledger' },
               { id: 'availability', label: 'Availability & Pricing' },
               { id: 'patients', label: 'Authorized Patient Care' },
               { id: 'security', label: 'Access Controls & Audit' },
@@ -882,6 +938,156 @@ export const ClinicianPortalView: React.FC<ClinicianPortalViewProps> = ({
                 </div>
               )}
             </div>
+          </div>
+        )}
+
+        {tab === 'payouts' && (
+          <div className="rounded-3xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 p-6 space-y-5">
+            <div>
+              <h2 className="text-base font-bold">
+                {session.role === 'admin'
+                  ? 'Operations Payment Reconciliation Ledger'
+                  : 'Escrow & Payout Ledger'}
+              </h2>
+              <p className="text-xs text-slate-500 mt-0.5">
+                {session.role === 'admin'
+                  ? 'Non-clinical ledger records across all receipts. Funds stay protected in escrow until completed sessions are settled.'
+                  : 'Your personal session earnings, waived student/sliding-scale fees (0% platform fee), and escrow settlement status.'}
+              </p>
+            </div>
+
+            <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
+              <div className="rounded-2xl bg-blue-50 dark:bg-blue-950/40 p-4">
+                <p className="text-blue-700 dark:text-blue-300">Held in Escrow</p>
+                <p className="text-xl font-bold font-mono-tabular text-blue-950 dark:text-blue-100 mt-1">
+                  {formatCents(payoutSummary.escrowHeldCents)}
+                </p>
+              </div>
+              <div className="rounded-2xl bg-emerald-50 dark:bg-emerald-950/40 p-4">
+                <p className="text-emerald-700 dark:text-emerald-300">Released Payouts</p>
+                <p className="text-xl font-bold font-mono-tabular text-emerald-950 dark:text-emerald-100 mt-1">
+                  {formatCents(payoutSummary.releasedCents)}
+                </p>
+              </div>
+              <div className="rounded-2xl bg-slate-50 dark:bg-slate-800/70 p-4">
+                <p className="text-slate-600 dark:text-slate-300">Platform Fees</p>
+                <p className="text-xl font-bold font-mono-tabular text-slate-900 dark:text-white mt-1">
+                  {formatCents(payoutSummary.platformFeesCents)}
+                </p>
+              </div>
+              <div className="rounded-2xl bg-rose-50 dark:bg-rose-950/40 p-4">
+                <p className="text-rose-700 dark:text-rose-300">Refunded</p>
+                <p className="text-xl font-bold font-mono-tabular text-rose-950 dark:text-rose-100 mt-1">
+                  {formatCents(payoutSummary.refundedCents)}
+                </p>
+              </div>
+            </div>
+
+            {paymentTransactions.length === 0 ? (
+              <p className="text-xs text-slate-500">No ledger transactions found for this account.</p>
+            ) : (
+              <div className="space-y-3">
+                {paymentTransactions.map((tx) => {
+                  const linkedAppt = clinicianAppointments.find((a) => a.id === tx.appointmentId);
+                  const verify = txVerifyMap[tx.id];
+                  const canRelease =
+                    (tx.status === 'held_in_escrow' || tx.status === 'sliding_scale_subsidized') &&
+                    (session.role === 'admin' || linkedAppt?.status === 'completed');
+                  const canRefund =
+                    tx.grossPaidCents - tx.refundedCents > 0 && tx.status !== 'refunded';
+
+                  return (
+                    <div
+                      key={tx.id}
+                      className="rounded-2xl border border-slate-200/80 dark:border-slate-800 p-4 space-y-2.5 text-xs"
+                    >
+                      <div className="flex flex-wrap items-start justify-between gap-3">
+                        <div>
+                          <p className="font-bold text-slate-900 dark:text-white font-mono-tabular">
+                            {tx.receiptId} · {tx.clinicianName}
+                          </p>
+                          <p className="text-slate-500 mt-0.5">
+                            {getPaymentStatusLabel(tx.status)} · {tx.rateTier.replace('_', ' ')} rate ·{' '}
+                            {tx.provider === 'stripe' ? 'Stripe' : 'Escrow Sandbox'}
+                          </p>
+                        </div>
+                        <div className="text-right font-mono-tabular">
+                          <p className="font-bold text-slate-900 dark:text-white text-sm">
+                            {formatCents(tx.grossPaidCents)}
+                          </p>
+                          <p className="text-[11px] text-slate-500">
+                            Fee {formatCents(tx.platformFeeCents)}
+                            {tx.refundedCents > 0 ? ` · Refunded ${formatCents(tx.refundedCents)}` : ''}
+                          </p>
+                        </div>
+                      </div>
+
+                      <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-100 dark:border-slate-800">
+                        <button
+                          type="button"
+                          onClick={() => handleVerifyReceipt(tx.id)}
+                          className="inline-flex items-center gap-1 text-[#2B6BF3] hover:underline font-semibold"
+                        >
+                          <ShieldCheck className="w-3.5 h-3.5" /> Verify Receipt HMAC
+                        </button>
+                        <div className="flex flex-wrap items-center gap-2">
+                          {canRelease && (
+                            <button
+                              type="button"
+                              onClick={() => handleReleasePayout(tx.id)}
+                              className="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-semibold"
+                            >
+                              Release Payout
+                            </button>
+                          )}
+                          {canRefund && confirmRefundTxId !== tx.id && (
+                            <button
+                              type="button"
+                              onClick={() => setConfirmRefundTxId(tx.id)}
+                              className="px-3 py-1.5 rounded-lg border border-rose-200 dark:border-rose-800 text-rose-600 dark:text-rose-400 font-semibold"
+                            >
+                              Issue Refund
+                            </button>
+                          )}
+                          {canRefund && confirmRefundTxId === tx.id && (
+                            <div className="flex items-center gap-1.5">
+                              <button
+                                type="button"
+                                onClick={() => setConfirmRefundTxId(null)}
+                                className="px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 font-semibold"
+                              >
+                                Cancel
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => handleRefundPayment(tx.id)}
+                                className="px-3 py-1.5 rounded-lg bg-rose-600 text-white font-semibold"
+                              >
+                                Confirm Full Refund
+                              </button>
+                            </div>
+                          )}
+                        </div>
+                      </div>
+
+                      {verify && (
+                        <p
+                          className={`text-[11px] font-mono-tabular ${
+                            verify.ok && verify.valid
+                              ? 'text-emerald-700 dark:text-emerald-400'
+                              : 'text-rose-600 dark:text-rose-400'
+                          }`}
+                        >
+                          {verify.ok && verify.valid
+                            ? `Integrity verified · ${verify.digestPreview}`
+                            : verify.error || 'Receipt integrity mismatch.'}
+                        </p>
+                      )}
+                    </div>
+                  );
+                })}
+              </div>
+            )}
           </div>
         )}
 

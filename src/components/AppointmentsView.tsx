@@ -27,10 +27,17 @@ import {
   shiftISODate,
   shiftMonthYear,
 } from '../lib/calendar';
-import type { Appointment, Clinician, ConsultationMode } from '../lib/types';
+import {
+  dollarsToCents,
+  evaluateRefundPolicy,
+  formatCents,
+  getPaymentStatusLabel,
+} from '../lib/payments';
+import type { Appointment, Clinician, ConsultationMode, PaymentTransaction } from '../lib/types';
 
 interface AppointmentsViewProps {
   appointments: Appointment[];
+  paymentTransactions?: PaymentTransaction[];
   clinicians: Clinician[];
   discreetNotifications: boolean;
   onBookNew: () => void;
@@ -52,6 +59,7 @@ const TONE_STYLES: Record<Appointment['colorTone'], string> = {
 
 export const AppointmentsView: React.FC<AppointmentsViewProps> = ({
   appointments,
+  paymentTransactions = [],
   clinicians,
   discreetNotifications,
   onBookNew,
@@ -60,6 +68,7 @@ export const AppointmentsView: React.FC<AppointmentsViewProps> = ({
   onCancel,
   onOpenCrisis,
 }) => {
+  const [confirmCancelOpen, setConfirmCancelOpen] = useState(false);
   const [layoutMode, setLayoutMode] = useState<'calendar' | 'list'>('calendar');
   const [statusFilter, setStatusFilter] = useState<'all' | 'upcoming' | 'completed' | 'cancelled'>('all');
   const [modeFilter, setModeFilter] = useState<'all' | ConsultationMode>('all');
@@ -106,8 +115,13 @@ export const AppointmentsView: React.FC<AppointmentsViewProps> = ({
     });
   }, [appointments, statusFilter, modeFilter, searchQuery]);
 
+  const txByAppointment = useMemo(
+    () => new Map(paymentTransactions.map((t) => [t.appointmentId, t])),
+    [paymentTransactions]
+  );
+
   const handleDownloadSummary = () => {
-    const csv = generateAppointmentsCSV(appointments);
+    const csv = generateAppointmentsCSV(appointments, paymentTransactions);
     const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
     const url = URL.createObjectURL(blob);
     const link = document.createElement('a');
@@ -135,6 +149,7 @@ export const AppointmentsView: React.FC<AppointmentsViewProps> = ({
     setRescheduleDate(appt.dateISO);
     setRescheduleTime(appt.startTime);
     setRescheduleError(null);
+    setConfirmCancelOpen(false);
   };
 
   const submitReschedule = async () => {
@@ -155,6 +170,7 @@ export const AppointmentsView: React.FC<AppointmentsViewProps> = ({
     setBusyAction(true);
     await onCancel(selectedAppt.id);
     setBusyAction(false);
+    setConfirmCancelOpen(false);
     setSelectedAppt(null);
   };
 
@@ -170,18 +186,18 @@ export const AppointmentsView: React.FC<AppointmentsViewProps> = ({
       {/* Top Action Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl sm:text-3xl font-bold text-[#2B6BF3] dark:text-blue-400">
+          <h1 className="text-2xl sm:text-[28px] font-bold tracking-tight text-slate-900 dark:text-white">
             Appointments
           </h1>
-          <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-            Live synchronized schedule · Double-booking protection active · Discreet .ics export ready
+          <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-0.5">
+            Your upcoming sessions, calendar export, and flexible 12-hour rescheduling.
           </p>
         </div>
 
         <button
           type="button"
           onClick={onBookNew}
-          className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-full bg-[#2B6BF3] hover:bg-blue-700 text-white text-sm font-semibold shadow-sm transition-colors whitespace-nowrap shrink-0"
+          className="inline-flex items-center justify-center gap-2 min-h-[44px] px-6 py-2.5 rounded-full bg-[#2B6BF3] hover:bg-blue-700 text-white text-sm font-semibold shadow-sm transition-colors whitespace-nowrap shrink-0"
         >
           <Plus className="w-4 h-4" /> Book New
         </button>
@@ -190,13 +206,13 @@ export const AppointmentsView: React.FC<AppointmentsViewProps> = ({
       {/* Toolbar Row matching Screenshot 1 */}
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex flex-wrap items-center gap-2">
-          <div className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-xs font-medium text-slate-700 dark:text-slate-200">
-            <Filter className="w-3.5 h-3.5 text-slate-400" />
+          <div className="inline-flex items-center gap-1.5 min-h-[40px] px-3.5 py-1.5 rounded-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-xs font-medium text-slate-700 dark:text-slate-200 shadow-xs">
+            <Filter className="w-3.5 h-3.5 text-slate-400 shrink-0" />
             <select
               aria-label="Filter appointment status"
               value={statusFilter}
               onChange={(e) => setStatusFilter(e.target.value as typeof statusFilter)}
-              className="bg-transparent focus:outline-none"
+              className="bg-transparent focus:outline-none cursor-pointer pr-1"
             >
               <option value="all">All Statuses</option>
               <option value="upcoming">Upcoming</option>
@@ -208,7 +224,7 @@ export const AppointmentsView: React.FC<AppointmentsViewProps> = ({
           <button
             type="button"
             onClick={() => setLayoutMode((m) => (m === 'calendar' ? 'list' : 'calendar'))}
-            className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800"
+            className="inline-flex items-center gap-1.5 min-h-[40px] px-4 py-1.5 rounded-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 shadow-xs transition-colors"
           >
             <CalendarIcon className="w-3.5 h-3.5 text-slate-400" />
             {layoutMode === 'calendar' ? 'Weekly Grid' : 'Receipts & List'}
@@ -217,7 +233,7 @@ export const AppointmentsView: React.FC<AppointmentsViewProps> = ({
           <button
             type="button"
             onClick={handleDownloadSummary}
-            className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800"
+            className="inline-flex items-center gap-1.5 min-h-[40px] px-4 py-1.5 rounded-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 shadow-xs transition-colors"
           >
             <Download className="w-3.5 h-3.5 text-slate-400" />
             Download Receipts
@@ -226,21 +242,21 @@ export const AppointmentsView: React.FC<AppointmentsViewProps> = ({
 
         <div className="flex flex-wrap items-center gap-2">
           <div className="relative">
-            <Search className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+            <Search className="w-3.5 h-3.5 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
             <input
               type="search"
               aria-label="Search appointments"
               placeholder="Search clinician or receipt..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-56 sm:w-60 pl-8 pr-3 py-1.5 rounded-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-xs text-slate-800 dark:text-slate-200"
+              className="w-56 sm:w-60 min-h-[40px] pl-9 pr-3.5 py-1.5 rounded-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-xs text-slate-800 dark:text-slate-200 shadow-xs"
             />
           </div>
 
           <button
             type="button"
             onClick={onOpenCrisis}
-            className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-xs font-medium text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/40"
+            className="inline-flex items-center gap-1.5 min-h-[40px] px-4 py-1.5 rounded-full bg-rose-50/70 dark:bg-rose-950/30 border border-rose-200/80 dark:border-rose-800/60 text-xs font-semibold text-rose-700 dark:text-rose-300 hover:bg-rose-100/80 dark:hover:bg-rose-950/60 transition-colors"
           >
             <AlertCircle className="w-3.5 h-3.5" />
             Urgent Support
@@ -305,7 +321,7 @@ export const AppointmentsView: React.FC<AppointmentsViewProps> = ({
                   >
                     {cell.dayNum}
                     {hasAppt && !isSelected && (
-                      <span className="absolute bottom-1 w-1 h-1 rounded-full bg-[#2B6BF3]" />
+                      <span className="absolute bottom-1 left-1/2 -translate-x-1/2 w-1 h-1 rounded-full bg-[#2B6BF3]" />
                     )}
                   </button>
                 );
@@ -327,7 +343,11 @@ export const AppointmentsView: React.FC<AppointmentsViewProps> = ({
                     <div className="flex items-center gap-2.5 min-w-0">
                       <img
                         src={clin.photoUrl}
-                        alt={clin.name}
+                        alt={`Portrait of ${clin.name}`}
+                        width={40}
+                        height={40}
+                        loading="lazy"
+                        decoding="async"
                         referrerPolicy="no-referrer"
                         className="w-10 h-10 rounded-full object-cover shrink-0 bg-slate-100"
                       />
@@ -477,24 +497,33 @@ export const AppointmentsView: React.FC<AppointmentsViewProps> = ({
                               key={`${day.dateISO}-${hour}`}
                               className={`relative z-10 py-1.5 px-1 ${isBreakRow && cellAppts.length === 0 ? 'calendar-hatch rounded-lg my-1' : ''}`}
                             >
-                              {cellAppts.map((appt) => (
-                                <button
-                                  key={appt.id}
-                                  type="button"
-                                  onClick={() => openEditor(appt)}
-                                  className={`w-full text-left rounded-xl border p-2 transition-transform hover:scale-[1.02] shadow-xs ${TONE_STYLES[appt.colorTone]}`}
-                                >
-                                  <p className="text-[11px] font-bold leading-tight truncate">
-                                    {appt.clinicianName.split(',')[0]}
-                                  </p>
-                                  <p className="text-[10px] font-mono-tabular opacity-85 mt-0.5">
-                                    {appt.startTime} · {appt.durationMinutes}m
-                                  </p>
-                                  <p className="text-[10px] opacity-80 capitalize truncate mt-0.5">
-                                    {appt.mode === 'in-person' ? 'In-person' : 'Online'}
-                                  </p>
-                                </button>
-                              ))}
+                              {cellAppts.map((appt) => {
+                                const baseName = appt.clinicianName.split(',')[0].trim();
+                                const parts = baseName.split(/\s+/);
+                                const shortLabel =
+                                  parts[0] === 'Dr.' && parts.length >= 3
+                                    ? `Dr. ${parts[parts.length - 1]}`
+                                    : baseName;
+                                return (
+                                  <button
+                                    key={appt.id}
+                                    type="button"
+                                    onClick={() => openEditor(appt)}
+                                    title={`${appt.clinicianName} · ${appt.startTime}`}
+                                    className={`relative z-20 w-full text-left rounded-xl border px-2 py-2 transition-all duration-150 hover:-translate-y-0.5 hover:shadow-md shadow-xs ${TONE_STYLES[appt.colorTone]}`}
+                                  >
+                                    <p className="text-[11px] font-bold leading-snug truncate">
+                                      {shortLabel}
+                                    </p>
+                                    <p className="text-[10px] font-mono-tabular opacity-85 mt-0.5">
+                                      {appt.startTime} · {appt.durationMinutes}m
+                                    </p>
+                                    <p className="text-[10px] opacity-80 truncate mt-0.5">
+                                      {appt.mode === 'in-person' ? 'In-person' : 'Online'}
+                                    </p>
+                                  </button>
+                                );
+                              })}
                             </div>
                           );
                         })}
@@ -518,7 +547,11 @@ export const AppointmentsView: React.FC<AppointmentsViewProps> = ({
                     <div className="flex items-start gap-3.5">
                       <img
                         src={appt.clinicianPhotoUrl}
-                        alt={appt.clinicianName}
+                        alt={`Portrait of ${appt.clinicianName}`}
+                        width={48}
+                        height={48}
+                        loading="lazy"
+                        decoding="async"
                         referrerPolicy="no-referrer"
                         className="w-12 h-12 rounded-full object-cover shrink-0"
                       />
@@ -544,7 +577,7 @@ export const AppointmentsView: React.FC<AppointmentsViewProps> = ({
                         <button
                           type="button"
                           onClick={() => onJoinSession(appt)}
-                          className="px-3.5 py-2 rounded-xl bg-[#2B6BF3] text-white text-xs font-semibold inline-flex items-center gap-1"
+                          className="min-h-[40px] px-4 py-2 rounded-full bg-[#2B6BF3] hover:bg-blue-700 text-white text-xs font-semibold inline-flex items-center gap-1 transition-colors"
                         >
                           <Video className="w-3.5 h-3.5" /> Join
                         </button>
@@ -552,7 +585,7 @@ export const AppointmentsView: React.FC<AppointmentsViewProps> = ({
                       <button
                         type="button"
                         onClick={() => openEditor(appt)}
-                        className="px-3.5 py-2 rounded-xl border border-slate-200 dark:border-slate-700 text-xs font-semibold text-slate-700 dark:text-slate-200"
+                        className="min-h-[40px] px-4 py-2 rounded-full border border-slate-200 dark:border-slate-700 text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors"
                       >
                         Manage
                       </button>
@@ -607,7 +640,12 @@ export const AppointmentsView: React.FC<AppointmentsViewProps> = ({
               </p>
               <p className="text-slate-600 dark:text-slate-300 flex items-center gap-1.5">
                 <Receipt className="w-3.5 h-3.5 text-emerald-600" />
-                Receipt {selectedAppt.receiptId} · ${selectedAppt.pricePaid} ({selectedAppt.paymentStatus.replaceAll('_', ' ')})
+                {(() => {
+                  const tx = txByAppointment.get(selectedAppt.id);
+                  const amount = tx ? formatCents(tx.grossPaidCents) : formatCents(dollarsToCents(selectedAppt.pricePaid));
+                  const label = tx ? getPaymentStatusLabel(tx.status) : selectedAppt.paymentStatus.replaceAll('_', ' ');
+                  return `Receipt ${selectedAppt.receiptId} · ${amount} (${label})`;
+                })()}
               </p>
               <p className="text-slate-500 dark:text-slate-400 pt-1">{selectedAppt.refundPolicyNote}</p>
             </div>
@@ -666,24 +704,65 @@ export const AppointmentsView: React.FC<AppointmentsViewProps> = ({
                     <p className="text-xs text-rose-600 dark:text-rose-400">{rescheduleError}</p>
                   )}
 
-                  <div className="flex items-center justify-between gap-2 pt-1">
-                    <button
-                      type="button"
-                      disabled={busyAction}
-                      onClick={submitCancel}
-                      className="px-4 py-2 rounded-xl border border-rose-200 dark:border-rose-800 text-rose-600 dark:text-rose-400 text-xs font-semibold hover:bg-rose-50 dark:hover:bg-rose-950/40"
-                    >
-                      Cancel & Refund
-                    </button>
-                    <button
-                      type="button"
-                      disabled={busyAction}
-                      onClick={submitReschedule}
-                      className="px-5 py-2 rounded-xl bg-slate-900 dark:bg-white text-white dark:text-slate-900 text-xs font-semibold"
-                    >
-                      Save Reschedule
-                    </button>
-                  </div>
+                  {!confirmCancelOpen ? (
+                    <div className="flex items-center justify-between gap-2 pt-1">
+                      <button
+                        type="button"
+                        disabled={busyAction}
+                        onClick={() => setConfirmCancelOpen(true)}
+                        className="px-4 py-2 rounded-xl border border-rose-200 dark:border-rose-800 text-rose-600 dark:text-rose-400 text-xs font-semibold hover:bg-rose-50 dark:hover:bg-rose-950/40"
+                      >
+                        Cancel Session
+                      </button>
+                      <button
+                        type="button"
+                        disabled={busyAction}
+                        onClick={submitReschedule}
+                        className="px-5 py-2 rounded-xl bg-slate-900 dark:bg-white text-white dark:text-slate-900 text-xs font-semibold"
+                      >
+                        Save Reschedule
+                      </button>
+                    </div>
+                  ) : (
+                    (() => {
+                      const tx = txByAppointment.get(selectedAppt.id);
+                      const grossPaidCents = tx ? tx.grossPaidCents : dollarsToCents(selectedAppt.pricePaid);
+                      const preview = evaluateRefundPolicy({
+                        appointmentDateISO: selectedAppt.dateISO,
+                        appointmentStartTime: selectedAppt.startTime,
+                        appointmentStatus: selectedAppt.status,
+                        actorRole: 'patient',
+                        grossPaidCents,
+                        subsidyCents: tx?.subsidyCents ?? 0,
+                      });
+                      return (
+                        <div className="rounded-2xl bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-800/70 p-3.5 space-y-2.5 text-xs">
+                          <p className="font-semibold text-rose-800 dark:text-rose-200">
+                            Estimated refund: {formatCents(preview.refundCents)} ({preview.refundPercent}%)
+                          </p>
+                          <p className="text-rose-700 dark:text-rose-300 text-[11px]">{preview.reason}</p>
+                          <div className="flex items-center justify-end gap-2">
+                            <button
+                              type="button"
+                              disabled={busyAction}
+                              onClick={() => setConfirmCancelOpen(false)}
+                              className="px-3 py-1.5 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 font-semibold"
+                            >
+                              Keep Session
+                            </button>
+                            <button
+                              type="button"
+                              disabled={busyAction}
+                              onClick={submitCancel}
+                              className="px-3.5 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-700 text-white font-semibold disabled:opacity-50"
+                            >
+                              {busyAction ? 'Processing...' : 'Confirm Cancel'}
+                            </button>
+                          </div>
+                        </div>
+                      );
+                    })()
+                  )}
                 </div>
               </>
             )}

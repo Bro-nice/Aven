@@ -17,7 +17,15 @@ import type {
   Appointment,
   AuditLogEntry,
   PatientProfile,
+  PaymentTransaction,
 } from '../lib/types';
+import { generateAppointmentsCSV } from '../lib/calendar';
+import {
+  dollarsToCents,
+  formatCents,
+  getPaymentStatusLabel,
+  summarizeClinicianPayouts,
+} from '../lib/payments';
 import type { SafeguardingPolicy } from '../lib/safeguarding';
 import { isValidEmail } from '../lib/validation';
 
@@ -30,14 +38,20 @@ interface ProfileViewProps {
   patient: PatientProfile;
   safeguarding: SafeguardingPolicy;
   appointments: Appointment[];
+  paymentTransactions?: PaymentTransaction[];
   auditLogs: AuditLogEntry[];
   darkMode: boolean;
   onToggleDark: () => void;
   onUpdateProfile: (updates: Partial<PatientProfile>) => Promise<void>;
   onRequestGuardianConsent: (email: string) => Promise<{ ok: boolean; previewCode?: string }>;
   onConfirmGuardianConsent: (code: string) => Promise<boolean>;
+  onVerifyPaymentReceipt: (
+    paymentId: string
+  ) => Promise<{ ok: boolean; valid?: boolean; digestPreview?: string; checkedAt?: string; error?: string }>;
   onExportData: () => Promise<void>;
   onClearJournals: (mode: 'private_only' | 'all') => Promise<void>;
+  onDeleteMyData: () => Promise<boolean>;
+  onOpenCookieSettings: () => void;
   onOpenClinicianPortal: () => void;
   onReopenOnboarding: () => void;
   onNotify: (type: 'error' | 'success', msg: string) => void;
@@ -47,14 +61,18 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
   patient,
   safeguarding,
   appointments,
+  paymentTransactions = [],
   auditLogs,
   darkMode,
   onToggleDark,
   onUpdateProfile,
   onRequestGuardianConsent,
   onConfirmGuardianConsent,
+  onVerifyPaymentReceipt,
   onExportData,
   onClearJournals,
+  onDeleteMyData,
+  onOpenCookieSettings,
   onOpenClinicianPortal,
   onReopenOnboarding,
   onNotify,
@@ -66,8 +84,14 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
   const [saving, setSaving] = useState(false);
   const [exporting, setExporting] = useState(false);
   const [clearStep, setClearStep] = useState<'idle' | 'confirm_private' | 'confirm_all'>('idle');
+  const [deleteAccountStep, setDeleteAccountStep] = useState<'idle' | 'confirm'>('idle');
+  const [deleteConfirmText, setDeleteConfirmText] = useState('');
   const [installPrompt, setInstallPrompt] = useState<BeforeInstallPromptEvent | null>(null);
   const [showInstallHelp, setShowInstallHelp] = useState(false);
+  const [receiptChecks, setReceiptChecks] = useState<
+    Record<string, { ok: boolean; valid?: boolean; digestPreview?: string; error?: string }>
+  >({});
+  const [expandedTxId, setExpandedTxId] = useState<string | null>(null);
 
   useEffect(() => {
     const handler = (e: Event) => {
@@ -170,10 +194,10 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl sm:text-3xl font-bold text-slate-900 dark:text-white">
-            Profile, Privacy & Safeguarding
+          <h1 className="text-2xl sm:text-[28px] font-bold tracking-tight text-slate-900 dark:text-white">
+            Profile, Privacy &amp; Safeguarding
           </h1>
-          <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+          <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-0.5">
             Control your confidentiality preferences, youth safeguards, data export, receipts, and device setup.
           </p>
         </div>
@@ -181,7 +205,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
         <button
           type="button"
           onClick={onOpenClinicianPortal}
-          className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-slate-900 dark:bg-white text-white dark:text-slate-900 text-xs font-semibold"
+          className="inline-flex items-center justify-center gap-2 min-h-[44px] px-5 py-2.5 rounded-full bg-slate-900 hover:bg-slate-800 dark:bg-white dark:hover:bg-slate-100 text-white dark:text-slate-900 text-xs font-semibold shadow-sm transition-colors whitespace-nowrap shrink-0"
         >
           <Stethoscope className="w-4 h-4" />
           Open Clinician Workspace
@@ -311,17 +335,17 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
                   type="button"
                   disabled={saving}
                   onClick={handleToggleDiscreet}
-                  className={`px-4 py-1.5 rounded-full text-xs font-semibold transition-colors ${
+                  className={`inline-flex items-center justify-center min-w-[116px] min-h-[36px] px-4 py-1.5 rounded-full text-xs font-semibold transition-colors shrink-0 ${
                     patient.discreetNotifications
-                      ? 'bg-[#2B6BF3] text-white'
-                      : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200'
+                      ? 'bg-[#2B6BF3] hover:bg-blue-700 text-white shadow-xs'
+                      : 'bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-200'
                   }`}
                 >
                   {patient.discreetNotifications ? 'Enabled' : 'Disabled'}
                 </button>
               </div>
 
-              <div className="py-3 flex items-center justify-between gap-4">
+              <div className="py-3.5 flex items-center justify-between gap-4">
                 <div>
                   <p className="text-sm font-semibold text-slate-900 dark:text-white flex items-center gap-1.5">
                     {darkMode ? <Moon className="w-4 h-4 text-slate-400" /> : <Sun className="w-4 h-4 text-slate-400" />}
@@ -334,23 +358,23 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
                 <button
                   type="button"
                   onClick={onToggleDark}
-                  className="px-4 py-1.5 rounded-full bg-slate-100 dark:bg-slate-800 text-xs font-semibold text-slate-800 dark:text-slate-100"
+                  className="inline-flex items-center justify-center min-w-[116px] min-h-[36px] px-4 py-1.5 rounded-full bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-xs font-semibold text-slate-800 dark:text-slate-100 transition-colors shrink-0"
                 >
                   {darkMode ? 'Dark Mode' : 'Light Mode'}
                 </button>
               </div>
 
-              <div className="py-3 flex items-center justify-between gap-4">
+              <div className="py-3.5 flex items-center justify-between gap-4">
                 <div>
                   <p className="text-sm font-semibold text-slate-900 dark:text-white">
-                    Student & Youth Accessible Rate
+                    Student &amp; Youth Accessible Rate
                   </p>
                   <p className="text-xs text-slate-500 dark:text-slate-400">
                     Discount eligibility is verified server-side to protect sliding-scale availability for students.
                   </p>
                 </div>
                 <span
-                  className={`px-3.5 py-1.5 rounded-full text-xs font-semibold shrink-0 ${
+                  className={`inline-flex items-center justify-center min-w-[116px] min-h-[36px] px-3.5 py-1.5 rounded-full text-xs font-semibold shrink-0 ${
                     patient.studentEligible
                       ? 'bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800'
                       : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300'
@@ -372,7 +396,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
               <button
                 type="button"
                 onClick={handleInstallClick}
-                className="inline-flex items-center justify-center gap-2 px-3.5 py-2.5 rounded-xl bg-blue-50 dark:bg-blue-950/40 text-[#2B6BF3] dark:text-blue-300 border border-blue-200/70 dark:border-blue-800/50 text-xs font-semibold hover:bg-blue-100/70 transition-colors"
+                className="inline-flex items-center justify-center gap-2 min-h-[42px] px-4 py-2 rounded-full bg-blue-50 dark:bg-blue-950/40 text-[#2B6BF3] dark:text-blue-300 border border-blue-200/70 dark:border-blue-800/50 text-xs font-semibold hover:bg-blue-100/70 transition-colors"
               >
                 <Smartphone className="w-4 h-4 shrink-0" />
                 Install Aven App
@@ -382,7 +406,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
                 type="button"
                 disabled={exporting}
                 onClick={handleExport}
-                className="inline-flex items-center justify-center gap-2 px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-800 dark:text-slate-100 text-xs font-semibold hover:bg-slate-200 dark:hover:bg-slate-700 transition-colors disabled:opacity-50"
+                className="inline-flex items-center justify-center gap-2 min-h-[42px] px-4 py-2 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-800 dark:text-slate-100 text-xs font-semibold hover:bg-slate-200 dark:hover:bg-slate-700 transition-colors disabled:opacity-50"
               >
                 <Download className="w-4 h-4 shrink-0" />
                 {exporting ? 'Preparing...' : 'Export My Data'}
@@ -391,7 +415,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
               <button
                 type="button"
                 onClick={handleShareSupportLink}
-                className="inline-flex items-center justify-center gap-2 px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-800 dark:text-slate-100 text-xs font-semibold hover:bg-slate-200 dark:hover:bg-slate-700 transition-colors"
+                className="inline-flex items-center justify-center gap-2 min-h-[42px] px-4 py-2 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-800 dark:text-slate-100 text-xs font-semibold hover:bg-slate-200 dark:hover:bg-slate-700 transition-colors"
               >
                 <Share2 className="w-4 h-4 shrink-0" />
                 Copy Support Link
@@ -422,14 +446,14 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
                   <button
                     type="button"
                     onClick={() => setClearStep('confirm_private')}
-                    className="px-3.5 py-2 rounded-xl border border-slate-200 dark:border-slate-700 text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800"
+                    className="min-h-[40px] px-4 py-2 rounded-full border border-slate-200 dark:border-slate-700 text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors"
                   >
                     Clear Private Journals
                   </button>
                   <button
                     type="button"
                     onClick={() => setClearStep('confirm_all')}
-                    className="px-3.5 py-2 rounded-xl border border-rose-200 dark:border-rose-800/60 text-xs font-semibold text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/30"
+                    className="min-h-[40px] px-4 py-2 rounded-full border border-rose-200 dark:border-rose-800/60 text-xs font-semibold text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/30 transition-colors"
                   >
                     Clear All Journals
                   </button>
@@ -455,9 +479,81 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
                       onClick={() =>
                         handleConfirmClear(clearStep === 'confirm_private' ? 'private_only' : 'all')
                       }
-                      className="px-3 py-1.5 rounded-lg bg-rose-600 text-white font-semibold disabled:opacity-50"
+                      className="min-h-[44px] px-3.5 py-1.5 rounded-lg bg-rose-600 text-white font-semibold disabled:opacity-50"
                     >
                       Confirm Delete
+                    </button>
+                  </div>
+                </div>
+              )}
+            </div>
+
+            <div className="pt-3 border-t border-slate-100 dark:border-slate-800 space-y-2.5">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <p className="text-xs font-semibold text-slate-700 dark:text-slate-300">
+                  Privacy Rights (GDPR &amp; CCPA)
+                </p>
+                <button
+                  type="button"
+                  onClick={onOpenCookieSettings}
+                  className="min-h-[40px] px-4 py-1.5 rounded-full bg-slate-100 dark:bg-slate-800 text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-700 transition-colors"
+                >
+                  Cookie Preferences
+                </button>
+              </div>
+              {deleteAccountStep === 'idle' ? (
+                <button
+                  type="button"
+                  onClick={() => setDeleteAccountStep('confirm')}
+                  className="min-h-[44px] px-5 py-2 rounded-full border border-rose-300 dark:border-rose-800 text-xs font-semibold text-rose-700 dark:text-rose-300 hover:bg-rose-50 dark:hover:bg-rose-950/40 transition-colors"
+                >
+                  Delete My Data
+                </button>
+              ) : (
+                <div className="rounded-2xl bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-800/60 p-4 space-y-2.5 text-xs">
+                  <p className="text-rose-900 dark:text-rose-100 font-semibold">
+                    Permanently erase all reflections, saved lists, notifications, and reset your profile?
+                  </p>
+                  <label htmlFor="delete-confirm-input" className="block text-rose-800 dark:text-rose-200">
+                    Type <strong className="font-mono-tabular">DELETE_MY_DATA</strong> to confirm:
+                  </label>
+                  <input
+                    id="delete-confirm-input"
+                    type="text"
+                    value={deleteConfirmText}
+                    onChange={(e) => setDeleteConfirmText(e.target.value)}
+                    placeholder="DELETE_MY_DATA"
+                    className="w-full min-h-[44px] px-3 rounded-xl border border-rose-300 dark:border-rose-700 bg-white dark:bg-slate-900 text-slate-900 dark:text-white font-mono-tabular"
+                  />
+                  <div className="flex items-center justify-end gap-2">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setDeleteAccountStep('idle');
+                        setDeleteConfirmText('');
+                      }}
+                      className="min-h-[44px] px-3.5 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 font-semibold"
+                    >
+                      Cancel
+                    </button>
+                    <button
+                      type="button"
+                      disabled={saving || deleteConfirmText.trim() !== 'DELETE_MY_DATA'}
+                      onClick={async () => {
+                        setSaving(true);
+                        try {
+                          const ok = await onDeleteMyData();
+                          if (ok) {
+                            setDeleteAccountStep('idle');
+                            setDeleteConfirmText('');
+                          }
+                        } finally {
+                          setSaving(false);
+                        }
+                      }}
+                      className="min-h-[44px] px-4 rounded-lg bg-rose-600 text-white font-semibold disabled:opacity-50"
+                    >
+                      Erase My Data
                     </button>
                   </div>
                 </div>
@@ -469,30 +565,158 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
         {/* Right: Payment Receipts & Security Audit Log */}
         <div className="lg:col-span-5 space-y-6">
           <div className="rounded-3xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 p-6 shadow-sm space-y-4">
-            <h2 className="text-base font-bold text-slate-900 dark:text-white flex items-center gap-2">
-              <Receipt className="w-4 h-4 text-[#2B6BF3]" />
-              Transparent Receipts & Billing
-            </h2>
-            <div className="space-y-2.5 max-h-56 overflow-y-auto">
-              {appointments.map((a) => (
-                <div
-                  key={a.id}
-                  className="p-3 rounded-2xl bg-slate-50 dark:bg-slate-800/60 flex items-center justify-between gap-2 text-xs"
-                >
-                  <div>
-                    <p className="font-semibold text-slate-900 dark:text-white">{a.clinicianName}</p>
-                    <p className="text-slate-500 font-mono-tabular">
-                      {a.receiptId} · {a.dateISO}
+            <div className="flex items-center justify-between gap-2">
+              <h2 className="text-base font-bold text-slate-900 dark:text-white flex items-center gap-2">
+                <Receipt className="w-4 h-4 text-[#2B6BF3]" />
+                Payment Ledger & Receipts
+              </h2>
+              <button
+                type="button"
+                onClick={() => {
+                  const csv = generateAppointmentsCSV(appointments, paymentTransactions);
+                  const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+                  const url = URL.createObjectURL(blob);
+                  const link = document.createElement('a');
+                  link.href = url;
+                  link.download = 'aven-payment-ledger.csv';
+                  link.click();
+                  URL.revokeObjectURL(url);
+                }}
+                className="inline-flex items-center gap-1 px-3 py-1.5 rounded-full border border-slate-200 dark:border-slate-700 text-[11px] font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors"
+              >
+                <Download className="w-3 h-3" /> CSV
+              </button>
+            </div>
+
+            {(() => {
+              const totals = summarizeClinicianPayouts(paymentTransactions);
+              return (
+                <div className="grid grid-cols-3 gap-2 text-center text-[11px]">
+                  <div className="rounded-xl bg-slate-50 dark:bg-slate-800/70 p-2">
+                    <p className="text-slate-500 dark:text-slate-400">Paid</p>
+                    <p className="font-bold font-mono-tabular text-slate-900 dark:text-white mt-0.5">
+                      {formatCents(totals.grossCollectedCents)}
                     </p>
                   </div>
-                  <div className="text-right">
-                    <p className="font-bold font-mono-tabular text-slate-900 dark:text-white">
-                      ${a.pricePaid}
+                  <div className="rounded-xl bg-emerald-50 dark:bg-emerald-950/40 p-2">
+                    <p className="text-emerald-700 dark:text-emerald-300">Refunded</p>
+                    <p className="font-bold font-mono-tabular text-emerald-800 dark:text-emerald-200 mt-0.5">
+                      {formatCents(totals.refundedCents)}
                     </p>
-                    <p className="text-[11px] text-slate-500">{a.paymentStatus.replaceAll('_', ' ')}</p>
+                  </div>
+                  <div className="rounded-xl bg-blue-50 dark:bg-blue-950/40 p-2">
+                    <p className="text-blue-700 dark:text-blue-300">Receipts</p>
+                    <p className="font-bold font-mono-tabular text-blue-800 dark:text-blue-200 mt-0.5">
+                      {paymentTransactions.length || appointments.length}
+                    </p>
                   </div>
                 </div>
-              ))}
+              );
+            })()}
+
+            <div className="space-y-2.5">
+              {(paymentTransactions.length > 0 ? paymentTransactions : []).map((tx) => {
+                const verifyState = receiptChecks[tx.id];
+                const expanded = expandedTxId === tx.id;
+                return (
+                  <div
+                    key={tx.id}
+                    className="p-3 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/60 dark:border-slate-700/60 text-xs space-y-2"
+                  >
+                    <div className="flex items-start justify-between gap-2">
+                      <div>
+                        <p className="font-semibold text-slate-900 dark:text-white">{tx.clinicianName}</p>
+                        <p className="text-slate-500 font-mono-tabular text-[11px]">
+                          {tx.receiptId} · {tx.rateTier.replace('_', ' ')}
+                        </p>
+                      </div>
+                      <div className="text-right">
+                        <p className="font-bold font-mono-tabular text-slate-900 dark:text-white">
+                          {formatCents(tx.grossPaidCents)}
+                        </p>
+                        <p className="text-[11px] text-slate-500">{getPaymentStatusLabel(tx.status)}</p>
+                      </div>
+                    </div>
+
+                    <div className="flex flex-wrap items-center justify-between gap-2 pt-1 border-t border-slate-200/70 dark:border-slate-700/70 text-[11px]">
+                      <span className="text-slate-500 font-mono-tabular">
+                        Fee {formatCents(tx.platformFeeCents)}
+                        {tx.refundedCents > 0 ? ` · Ref ${formatCents(tx.refundedCents)}` : ''}
+                      </span>
+                      <div className="flex items-center gap-2">
+                        <button
+                          type="button"
+                          onClick={async () => {
+                            const res = await onVerifyPaymentReceipt(tx.id);
+                            setReceiptChecks((prev) => ({ ...prev, [tx.id]: res }));
+                            if (res.ok && res.valid) {
+                              onNotify('success', `Receipt ${tx.receiptId} integrity verified.`);
+                            } else {
+                              onNotify('error', res.error || 'Receipt verification failed.');
+                            }
+                          }}
+                          className="inline-flex items-center gap-1 text-[#2B6BF3] hover:underline font-semibold"
+                        >
+                          <ShieldCheck className="w-3 h-3" /> Verify
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setExpandedTxId(expanded ? null : tx.id)}
+                          className="text-slate-600 dark:text-slate-300 hover:underline font-medium"
+                        >
+                          {expanded ? 'Hide log' : 'Timeline'}
+                        </button>
+                      </div>
+                    </div>
+
+                    {verifyState && (
+                      <p
+                        className={`text-[11px] font-mono-tabular ${
+                          verifyState.ok && verifyState.valid
+                            ? 'text-emerald-700 dark:text-emerald-400'
+                            : 'text-rose-600 dark:text-rose-400'
+                        }`}
+                      >
+                        {verifyState.ok && verifyState.valid
+                          ? `Verified HMAC digest ${verifyState.digestPreview}`
+                          : verifyState.error || 'Integrity check failed.'}
+                      </p>
+                    )}
+
+                    {expanded && (
+                      <div className="space-y-1 pt-1 border-t border-slate-200/70 dark:border-slate-700/70 text-[11px] text-slate-600 dark:text-slate-300">
+                        {tx.events.map((ev) => (
+                          <div key={ev.id} className="flex justify-between gap-2">
+                            <span>{ev.note}</span>
+                            <span className="font-mono-tabular shrink-0">{formatCents(ev.amountCents)}</span>
+                          </div>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                );
+              })}
+
+              {paymentTransactions.length === 0 &&
+                appointments.map((a) => (
+                  <div
+                    key={a.id}
+                    className="p-3 rounded-2xl bg-slate-50 dark:bg-slate-800/60 flex items-center justify-between gap-2 text-xs"
+                  >
+                    <div>
+                      <p className="font-semibold text-slate-900 dark:text-white">{a.clinicianName}</p>
+                      <p className="text-slate-500 font-mono-tabular">
+                        {a.receiptId} · {a.dateISO}
+                      </p>
+                    </div>
+                    <div className="text-right">
+                      <p className="font-bold font-mono-tabular text-slate-900 dark:text-white">
+                        {formatCents(dollarsToCents(a.pricePaid))}
+                      </p>
+                      <p className="text-[11px] text-slate-500">{a.paymentStatus.replaceAll('_', ' ')}</p>
+                    </div>
+                  </div>
+                ))}
             </div>
           </div>
 
@@ -503,27 +727,42 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
             <p className="text-xs text-slate-500 dark:text-slate-400">
               Every access check on your clinical records is recorded to protect your confidentiality.
             </p>
-            <div className="space-y-2 max-h-56 overflow-y-auto">
-              {auditLogs.slice(0, 6).map((log) => (
-                <div
-                  key={log.id}
-                  className="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/50 text-[11px] space-y-0.5"
-                >
-                  <div className="flex items-center justify-between font-semibold">
-                    <span
-                      className={
-                        log.allowed
-                          ? 'text-emerald-700 dark:text-emerald-400'
-                          : 'text-rose-600 dark:text-rose-400'
-                      }
-                    >
-                      {log.action} ({log.allowed ? 'ALLOWED' : 'BLOCKED'})
-                    </span>
-                    <span className="text-slate-400 font-mono-tabular">{log.actorRole}</span>
+            <div className="space-y-2">
+              {auditLogs.slice(0, 6).map((log) => {
+                const readableAction = log.action
+                  .toLowerCase()
+                  .split('_')
+                  .map((w) => (w ? w[0].toUpperCase() + w.slice(1) : ''))
+                  .join(' ');
+                const readableRole = log.actorRole
+                  ? log.actorRole[0].toUpperCase() + log.actorRole.slice(1).replaceAll('_', ' ')
+                  : 'System';
+                return (
+                  <div
+                    key={log.id}
+                    className="p-3 rounded-2xl bg-slate-50 dark:bg-slate-800/50 border border-slate-100 dark:border-slate-800 text-[11px] space-y-1"
+                  >
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="font-semibold text-slate-900 dark:text-white">
+                        {readableAction}
+                      </span>
+                      <span className="flex items-center gap-2 shrink-0">
+                        <span
+                          className={`font-semibold ${
+                            log.allowed
+                              ? 'text-emerald-700 dark:text-emerald-400'
+                              : 'text-rose-600 dark:text-rose-400'
+                          }`}
+                        >
+                          {log.allowed ? 'Allowed' : 'Blocked'}
+                        </span>
+                        <span className="text-slate-400">· {readableRole}</span>
+                      </span>
+                    </div>
+                    <p className="text-slate-500 dark:text-slate-400 leading-relaxed">{log.reason}</p>
                   </div>
-                  <p className="text-slate-500 dark:text-slate-400">{log.reason}</p>
-                </div>
-              ))}
+                );
+              })}
             </div>
           </div>
         </div>

@@ -214,7 +214,7 @@ export const CrisisBannerModal: React.FC<CrisisBannerModalProps> = ({
             <div className="flex flex-wrap items-center justify-between gap-2 pt-2 text-xs text-slate-500 dark:text-slate-400">
               <span className="flex items-center gap-1.5">
                 <ShieldCheck className="w-4 h-4 text-emerald-600 shrink-0" />
-                Routine appointment booking & AI chat are not substitutes for emergency care.
+                Routine appointment booking is not a substitute for emergency human crisis care.
               </span>
               {isSafeExternalUrl(activeHelpline.verifiedUrl) && (
                 <a

@@ -1,0 +1,15 @@
+# Aven
+
+> Human-to-human mental health care coordination for individuals and families, connecting patients directly with license-verified psychologists, counselors, and psychiatrists online or at nearby clinics.
+
+## Core Pages
+- [Home](/): Overview of immediate clinician availability, verified professionals, upcoming consultations, and self-guided wellbeing guides.
+- [Find Care](/find-care): Search and filter license-verified clinicians by concern, language, consultation mode, age expertise, and student or sliding-scale rate tier.
+- [Appointments](/appointments): Manage upcoming sessions, reschedule easily, and preview transparent 12-hour refund eligibility.
+- [Wellbeing](/wellbeing): Private reflection journal with human-only clinician sharing, clinician-guided care plans, and practical self-guided reading.
+- [Profile & Privacy](/profile): Manage discreet notifications, guardian consent verification, HMAC-signed payment receipts, GDPR/CCPA data export, and permanent data deletion.
+
+## Safety & Privacy Boundaries
+- Aven is not an emergency medical service. Users expressing immediate distress are routed directly to verified human crisis helplines.
+- Emotional reflections are private by default and never sold or used for advertising.
+- Session tokens are held in memory; optional diagnostics cookies require explicit opt-in.
