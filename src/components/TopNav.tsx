@@ -98,7 +98,7 @@ export const TopNav: React.FC<TopNavProps> = ({
                   onClick={() => onSelectTab(item.id)}
                   className={`min-h-[40px] px-4 py-1.5 rounded-full text-sm font-medium whitespace-nowrap shrink-0 transition-colors ${
                     active
-                      ? 'bg-[#2B6BF3] text-white shadow-[0_2px_10px_rgba(43,107,243,0.3)]'
+                      ? 'bg-[#2B6BF3] text-white'
                       : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-white/60 dark:hover:bg-slate-700/40'
                   }`}
                 >
@@ -158,7 +158,7 @@ export const TopNav: React.FC<TopNavProps> = ({
             <button
               type="button"
               onClick={onTalkNow}
-              className="hidden sm:inline-flex items-center gap-1.5 min-h-[40px] px-5 py-2 rounded-full bg-[#2B6BF3] hover:bg-blue-700 text-white text-xs font-semibold shadow-[0_2px_10px_rgba(43,107,243,0.28)] transition-all whitespace-nowrap shrink-0"
+              className="hidden sm:inline-flex items-center gap-1.5 min-h-[40px] px-5 py-2 rounded-full bg-[#2B6BF3] hover:bg-blue-700 text-white text-xs font-semibold transition-colors whitespace-nowrap shrink-0"
             >
               Talk Now
             </button>

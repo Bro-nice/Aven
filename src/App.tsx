@@ -94,24 +94,24 @@ interface ToastState {
 
 const SEO_BY_TAB: Record<PatientTab, { title: string; description: string }> = {
   home: {
-    title: 'Aven — Human-to-Human Mental Health Care & Verified Therapists',
+    title: 'Aven — A Calm, Everyday Space with Real People',
     description:
-      'Connect with real, license-verified psychologists, counselors, and psychiatrists online or nearby with student pricing and private youth safeguards.',
+      'A welcoming space to check in with yourself, share everyday moments, and talk with real, license-verified people whenever you feel like it.',
   },
   'find-care': {
-    title: 'Find Verified Therapists & Psychiatrists — Aven',
+    title: 'Talk with Real People — Aven',
     description:
-      'Browse board-verified psychologists, counselors, and psychiatrists by availability, language, rate tier, and online or nearby clinic care.',
+      'Browse license-verified psychologists, counselors, and psychiatrists by language, schedule, and online or nearby options.',
   },
   appointments: {
-    title: 'Appointments & Escrow Refunds — Aven',
+    title: 'Appointments & Schedule — Aven',
     description:
-      'Manage upcoming mental health consultations, join secure sessions, reschedule easily, and review transparent 12-hour refund eligibility.',
+      'Keep track of upcoming conversations, join video rooms, reschedule easily, and view clear 12-hour refund details.',
   },
   wellbeing: {
-    title: 'Private Reflections & Wellbeing Guides — Aven',
+    title: 'Daily Check-In & Everyday Guides — Aven',
     description:
-      'Track daily feelings privately, share reflections with your real clinician whenever you choose, and explore human-authored wellbeing lessons.',
+      'A cozy space for daily notes, little wins, and practical human-written guides for busy weeks and better rest.',
   },
   profile: {
     title: 'Privacy, Safeguarding & Data Controls — Aven',
@@ -188,10 +188,7 @@ export default function App() {
 
   const [darkMode, setDarkMode] = useState<boolean>(() => {
     try {
-      const saved = window.localStorage.getItem('aven-theme');
-      if (saved === 'dark') return true;
-      if (saved === 'light') return false;
-      return Boolean(window.matchMedia?.('(prefers-color-scheme: dark)').matches);
+      return window.localStorage.getItem('aven-theme-choice') === 'dark';
     } catch {
       return false;
     }
@@ -311,12 +308,19 @@ export default function App() {
     } else {
       document.documentElement.classList.remove('dark');
     }
-    try {
-      window.localStorage.setItem('aven-theme', darkMode ? 'dark' : 'light');
-    } catch {
-      // Ignore storage errors
-    }
   }, [darkMode]);
+
+  const handleToggleDark = () => {
+    setDarkMode((prev) => {
+      const next = !prev;
+      try {
+        window.localStorage.setItem('aven-theme-choice', next ? 'dark' : 'light');
+      } catch {
+        // Ignore storage errors
+      }
+      return next;
+    });
+  };
 
   // Global Shift+Esc shortcut for discreet Quick Hide
   useEffect(() => {
@@ -793,7 +797,7 @@ export default function App() {
         onTalkNow={() => jumpToTalkNow('')}
         onQuickHide={() => setQuickHidden(true)}
         darkMode={darkMode}
-        onToggleDark={() => setDarkMode((d) => !d)}
+        onToggleDark={handleToggleDark}
         notifications={data.notifications}
         discreetNotifications={data.patient.discreetNotifications}
         onMarkAllRead={handleMarkAllRead}
@@ -938,7 +942,7 @@ export default function App() {
             paymentTransactions={data.paymentTransactions || []}
             auditLogs={data.auditLogs}
             darkMode={darkMode}
-            onToggleDark={() => setDarkMode((d) => !d)}
+            onToggleDark={handleToggleDark}
             onUpdateProfile={handleUpdateProfile}
             onRequestGuardianConsent={handleRequestGuardianConsent}
             onConfirmGuardianConsent={handleConfirmGuardianConsent}
@@ -962,38 +966,38 @@ export default function App() {
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 text-xs text-slate-500 dark:text-slate-400">
           <div className="space-y-1">
             <p className="font-semibold text-slate-700 dark:text-slate-200">
-              Aven · Private Mental Health Coordination
+              Aven · Everyday Support &amp; Real Human Conversations
             </p>
             <p>
-              Educational support &amp; licensed care directory — not an emergency service. Call local emergency services in immediate danger.
+              A welcoming space with licensed professionals — not an emergency service. Call local emergency services in immediate danger.
             </p>
           </div>
-          <nav aria-label="Legal and accessibility links" className="flex flex-wrap items-center gap-x-4 gap-y-1">
+          <nav aria-label="Legal and accessibility links" className="flex flex-wrap sm:flex-nowrap shrink-0 items-center gap-x-4 gap-y-1">
             <button
               type="button"
               onClick={() => setLegalDoc('privacy')}
-              className="min-h-[44px] hover:text-[#2B6BF3] hover:underline font-medium"
+              className="min-h-[44px] hover:text-[#2B6BF3] hover:underline font-medium whitespace-nowrap"
             >
               Privacy Policy
             </button>
             <button
               type="button"
               onClick={() => setLegalDoc('terms')}
-              className="min-h-[44px] hover:text-[#2B6BF3] hover:underline font-medium"
+              className="min-h-[44px] hover:text-[#2B6BF3] hover:underline font-medium whitespace-nowrap"
             >
               Terms of Service
             </button>
             <button
               type="button"
               onClick={() => setLegalDoc('accessibility')}
-              className="min-h-[44px] hover:text-[#2B6BF3] hover:underline font-medium"
+              className="min-h-[44px] hover:text-[#2B6BF3] hover:underline font-medium whitespace-nowrap"
             >
               Accessibility
             </button>
             <button
               type="button"
               onClick={() => setConsentOpen(true)}
-              className="min-h-[44px] hover:text-[#2B6BF3] hover:underline font-medium"
+              className="min-h-[44px] hover:text-[#2B6BF3] hover:underline font-medium whitespace-nowrap"
             >
               Cookie Preferences
             </button>
@@ -1003,7 +1007,7 @@ export default function App() {
                 setCrisisReason(undefined);
                 setCrisisModalOpen(true);
               }}
-              className="min-h-[44px] text-rose-600 dark:text-rose-400 hover:underline font-semibold"
+              className="min-h-[44px] text-rose-600 dark:text-rose-400 hover:underline font-semibold whitespace-nowrap"
             >
               Crisis Help
             </button>

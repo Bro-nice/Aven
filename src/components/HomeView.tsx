@@ -1,15 +1,19 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   AlertCircle,
   ArrowUpRight,
   BadgeCheck,
   Calendar,
+  Check,
   CheckCircle2,
+  ChevronDown,
   Clock,
   Lock,
+  Plus,
   ShieldCheck,
   Stethoscope,
   Video,
+  X,
 } from 'lucide-react';
 import { formatFriendlyDate, formatFriendlyTime } from '../lib/calendar';
 import type {
@@ -130,66 +134,169 @@ export const HomeView: React.FC<HomeViewProps> = ({
   const progressPct = totalTasks > 0 ? Math.round((completedTasks / totalTasks) * 100) : 0;
   const latestMood = journalEntries[0];
 
-  const quickConcerns = [
-    'Anxiety',
-    'Academic Pressure',
-    'Social Media Distress',
-    'Loneliness',
-    'Better Sleep',
+  const [relatableIds, setRelatableIds] = useState<string[]>(() => {
+    try {
+      const saved = window.localStorage.getItem('aven_shared_moments_v1');
+      return saved ? JSON.parse(saved) : [];
+    } catch {
+      return [];
+    }
+  });
+  const [momentCategory, setMomentCategory] = useState<'All' | 'Everyday' | 'Online life' | 'Small win'>('All');
+  const [expandedMomentId, setExpandedMomentId] = useState<string | null>(null);
+  const [composerOpen, setComposerOpen] = useState(false);
+  const [draftMoment, setDraftMoment] = useState('');
+  const [draftTag, setDraftTag] = useState<'Everyday' | 'Online life' | 'Small win'>('Everyday');
+  const [customMoments, setCustomMoments] = useState<
+    Array<{ id: string; tag: 'Everyday' | 'Online life' | 'Small win'; text: string; note: string; concern?: string; isUser?: boolean }>
+  >(() => {
+    try {
+      const saved = window.localStorage.getItem('aven_custom_moments_v1');
+      return saved ? JSON.parse(saved) : [];
+    } catch {
+      return [];
+    }
+  });
+
+  useEffect(() => {
+    try {
+      window.localStorage.setItem('aven_shared_moments_v1', JSON.stringify(relatableIds));
+    } catch {
+      // Ignore storage quota errors
+    }
+  }, [relatableIds]);
+
+  useEffect(() => {
+    try {
+      window.localStorage.setItem('aven_custom_moments_v1', JSON.stringify(customMoments));
+    } catch {
+      // Ignore storage quota errors
+    }
+  }, [customMoments]);
+
+  const toggleMoment = (id: string) => {
+    setRelatableIds((prev) =>
+      prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id]
+    );
+  };
+
+  const handleAddCustomMoment = (e: React.FormEvent) => {
+    e.preventDefault();
+    const cleaned = draftMoment.trim();
+    if (!cleaned) return;
+    const newItem = {
+      id: `user-${Date.now()}`,
+      tag: draftTag,
+      text: cleaned,
+      note: 'Saved privately in your browser as a reminder of how ordinary your week really is.',
+      isUser: true,
+    };
+    setCustomMoments((prev) => [newItem, ...prev]);
+    setRelatableIds((prev) => [...prev, newItem.id]);
+    setDraftMoment('');
+    setComposerOpen(false);
+    setMomentCategory('All');
+    setExpandedMomentId(newItem.id);
+  };
+
+  const quickConcerns: Array<{ label: string; concern?: string }> = [
+    { label: 'Busy mind', concern: 'Anxiety' },
+    { label: 'Study or work stress', concern: 'Academic Pressure' },
+    { label: 'Too much scrolling', concern: 'Social Media Distress' },
+    { label: 'Feeling disconnected', concern: 'Loneliness' },
+    { label: 'Better sleep', concern: 'Better Sleep' },
+    { label: 'Just want to talk' },
   ];
+
+  const baseMoments: Array<{
+    id: string;
+    tag: 'Everyday' | 'Online life' | 'Small win';
+    text: string;
+    note: string;
+    concern?: string;
+    isUser?: boolean;
+  }> = [
+    {
+      id: 'reply-text',
+      tag: 'Everyday',
+      text: 'Had a day where even replying to one simple text felt like a whole project.',
+      note: 'Low-energy evenings happen to nearly everyone. Answering tomorrow—or saying "catching up soon"—is completely fine.',
+      concern: 'Loneliness',
+    },
+    {
+      id: 'highlight-reel',
+      tag: 'Online life',
+      text: "Caught myself comparing a regular Tuesday morning to someone's highlight reel.",
+      note: 'Feeds only show polished five-second clips, never the quiet ordinary hours behind them.',
+      concern: 'Social Media Distress',
+    },
+    {
+      id: 'phone-walk',
+      tag: 'Small win',
+      text: 'Took a ten-minute walk without checking my phone and came back feeling lighter.',
+      note: 'Tiny resets like fresh air or stretching often shift the whole tone of an afternoon.',
+      concern: 'Better Sleep',
+    },
+  ];
+
+  const allMoments = [...customMoments, ...baseMoments];
+  const visibleMoments =
+    momentCategory === 'All'
+      ? allMoments
+      : allMoments.filter((m) => m.tag === momentCategory);
 
   return (
     <div className="space-y-8">
-      {/* Hero Section — Soft pastel mist matching original calm Moodly/Youcare aesthetic */}
+      {/* Hero Section — Warm, everyday belonging for everyone */}
       <section className="rounded-[2rem] aven-pastel-mist border border-white/80 dark:border-slate-800 p-6 sm:p-10 lg:p-12 aven-card">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center">
           <div className="lg:col-span-7 space-y-5">
             <div className="flex flex-wrap items-center gap-2 text-xs font-medium text-slate-600 dark:text-slate-300">
               <span>Good to see you, {patient.displayName}</span>
               <span aria-hidden="true">·</span>
-              <span>{safeguarding.isMinor ? 'Youth safeguards on' : 'Private human care'}</span>
+              <span>A space made for everyone</span>
               <span aria-hidden="true">·</span>
-              <span>100% real professionals</span>
+              <span>100% real people</span>
             </div>
 
             <h1 className="text-3xl sm:text-4xl lg:text-[46px] font-bold tracking-tight text-slate-900 dark:text-white leading-[1.12]">
-              Real human care for your mind and everyday life.
+              A good place to breathe, talk, and feel like yourself.
             </h1>
 
             <p className="text-sm sm:text-base text-slate-600 dark:text-slate-300 max-w-xl leading-relaxed">
-              No bots, no automated answers. Connect face-to-face with license-verified psychologists, counselors, and psychiatrists online or nearby—with clear student pricing and private control over every note you write.
+              Every week brings its own ups and downs—and you&apos;re in good company. Talk things through with real, caring people, keep private notes for yourself, and pick up simple everyday habits at your own pace.
             </p>
 
             <div className="flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center gap-3 pt-1">
               <button
                 type="button"
                 onClick={() => onTalkNow()}
-                className="min-h-[48px] px-7 py-3 rounded-full bg-[#2B6BF3] hover:bg-blue-700 text-white text-sm font-semibold shadow-sm transition-colors whitespace-nowrap"
+                className="min-h-[48px] px-7 py-3 rounded-full bg-[#2B6BF3] hover:bg-blue-700 text-white text-sm font-semibold transition-colors whitespace-nowrap"
               >
-                Talk to a Real Clinician
+                Talk with Someone
               </button>
               <button
                 type="button"
                 onClick={onOpenFindCare}
                 className="min-h-[48px] px-6 py-3 rounded-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-100 text-sm font-semibold hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors whitespace-nowrap"
               >
-                Browse Verified Directory
+                Meet Everyone
               </button>
             </div>
 
             <div className="pt-2 space-y-2">
               <p className="text-xs font-medium text-slate-500 dark:text-slate-400">
-                What would you like to talk through with someone?
+                What feels closest to your week right now?
               </p>
               <div className="flex flex-wrap gap-2">
-                {quickConcerns.map((concern) => (
+                {quickConcerns.map((item) => (
                   <button
-                    key={concern}
+                    key={item.label}
                     type="button"
-                    onClick={() => onTalkNow(concern)}
+                    onClick={() => onTalkNow(item.concern)}
                     className="min-h-[40px] px-4 py-1.5 rounded-full bg-white/90 dark:bg-slate-900/85 border border-slate-200/80 dark:border-slate-700 text-xs font-medium text-slate-700 dark:text-slate-200 hover:border-[#2B6BF3] hover:text-[#2B6BF3] transition-colors whitespace-nowrap"
                   >
-                    {concern}
+                    {item.label}
                   </button>
                 ))}
               </div>
@@ -199,22 +306,22 @@ export const HomeView: React.FC<HomeViewProps> = ({
           {/* Right Column: Live Human Availability Snapshot */}
           <div className="lg:col-span-5">
             <div className="rounded-[1.75rem] bg-white dark:bg-slate-900 border border-slate-200/70 dark:border-slate-800 p-5 sm:p-6 shadow-sm space-y-4">
-              <div className="flex items-start justify-between gap-3">
+              <div className="flex flex-wrap items-start justify-between gap-2">
                 <div>
                   <p className="text-xs font-semibold text-emerald-700 dark:text-emerald-400">
-                    Open for live sessions
+                    Here to listen today
                   </p>
                   <h2 className="text-lg font-bold text-slate-900 dark:text-white mt-0.5 tabular-nums">
-                    {availableNowClinicians.length} Clinicians Available Now
+                    {availableNowClinicians.length} People Ready to Talk
                   </h2>
                 </div>
                 <button
                   type="button"
                   onClick={onOpenCrisis}
-                  className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-rose-50 dark:bg-rose-950/50 text-rose-700 dark:text-rose-300 text-xs font-semibold hover:bg-rose-100 dark:hover:bg-rose-900/50 transition-colors shrink-0 whitespace-nowrap"
+                  className="inline-flex items-center gap-1.5 min-h-[34px] px-3.5 py-1.5 rounded-full bg-rose-50 dark:bg-rose-950/50 text-rose-700 dark:text-rose-300 text-xs font-semibold hover:bg-rose-100 dark:hover:bg-rose-900/50 transition-colors shrink-0 whitespace-nowrap"
                 >
                   <AlertCircle className="w-3.5 h-3.5" />
-                  Crisis Help
+                  Need help now?
                 </button>
               </div>
 
@@ -276,15 +383,198 @@ export const HomeView: React.FC<HomeViewProps> = ({
         </div>
       </section>
 
-      {/* Featured Human Professionals — Inspired by original "Mind You, RPsy" card design */}
+      {/* Shared Everyday Moments — Clean, zero-emoji interactive belonging hub */}
+      <section className="space-y-4" aria-label="Shared everyday moments">
+        <div className="flex flex-col md:flex-row md:items-end justify-between gap-3">
+          <div>
+            <h2 className="text-xl sm:text-2xl font-bold tracking-tight text-slate-900 dark:text-white">
+              You&apos;re in Good Company
+            </h2>
+            <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-0.5">
+              Ordinary moments people share every week—tap any card to read more or mark what resonates.
+            </p>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-2">
+            <div
+              role="tablist"
+              aria-label="Filter everyday moments"
+              className="inline-flex items-center rounded-full bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 p-1"
+            >
+              {(['All', 'Everyday', 'Online life', 'Small win'] as const).map((cat) => {
+                const selected = momentCategory === cat;
+                return (
+                  <button
+                    key={cat}
+                    type="button"
+                    role="tab"
+                    aria-selected={selected}
+                    onClick={() => setMomentCategory(cat)}
+                    className={`min-h-[34px] px-3.5 py-1 rounded-full text-xs font-medium transition-colors whitespace-nowrap ${
+                      selected
+                        ? 'bg-slate-900 dark:bg-white text-white dark:text-slate-900'
+                        : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white'
+                    }`}
+                  >
+                    {cat}
+                  </button>
+                );
+              })}
+            </div>
+
+            <button
+              type="button"
+              onClick={() => setComposerOpen((open) => !open)}
+              className="inline-flex items-center gap-1.5 min-h-[42px] px-4 rounded-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs font-semibold text-slate-700 dark:text-slate-200 hover:border-[#2B6BF3]/50 hover:text-[#2B6BF3] transition-colors whitespace-nowrap"
+            >
+              {composerOpen ? <X className="w-3.5 h-3.5" /> : <Plus className="w-3.5 h-3.5" />}
+              {composerOpen ? 'Close' : 'Add a moment'}
+            </button>
+          </div>
+        </div>
+
+        {composerOpen && (
+          <form
+            onSubmit={handleAddCustomMoment}
+            className="rounded-[1.75rem] bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 p-5 aven-card space-y-3"
+          >
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <label htmlFor="custom-moment-input" className="text-xs font-semibold text-slate-700 dark:text-slate-200">
+                Write one relatable moment from your week
+              </label>
+              <div className="inline-flex gap-1.5">
+                {(['Everyday', 'Online life', 'Small win'] as const).map((t) => (
+                  <button
+                    key={t}
+                    type="button"
+                    onClick={() => setDraftTag(t)}
+                    className={`min-h-[30px] px-3 rounded-full text-[11px] font-medium border transition-colors ${
+                      draftTag === t
+                        ? 'bg-[#2B6BF3]/10 border-[#2B6BF3]/40 text-[#2B6BF3] dark:text-blue-300'
+                        : 'border-slate-200 dark:border-slate-700 text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200'
+                    }`}
+                  >
+                    {t}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            <div className="flex flex-col sm:flex-row gap-2.5">
+              <input
+                id="custom-moment-input"
+                type="text"
+                maxLength={140}
+                value={draftMoment}
+                onChange={(e) => setDraftMoment(e.target.value)}
+                placeholder="e.g., Put my phone on silent during dinner and actually enjoyed the quiet."
+                className="flex-1 min-h-[44px] px-4 rounded-full border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/70 text-sm text-slate-900 dark:text-white placeholder:text-slate-400"
+              />
+              <button
+                type="submit"
+                disabled={!draftMoment.trim()}
+                className="min-h-[44px] px-6 rounded-full bg-[#2B6BF3] hover:bg-blue-700 disabled:opacity-45 text-white text-xs font-semibold transition-colors whitespace-nowrap"
+              >
+                Save Moment
+              </button>
+            </div>
+            <p className="text-[11px] text-slate-400">
+              Stored privately on this device only—never posted publicly or sent anywhere.
+            </p>
+          </form>
+        )}
+
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-5 items-start">
+          {visibleMoments.map((moment) => {
+            const active = relatableIds.includes(moment.id);
+            const expanded = expandedMomentId === moment.id;
+            return (
+              <article
+                key={moment.id}
+                className={`rounded-[1.75rem] bg-white dark:bg-slate-900 border p-5 aven-card aven-card-interactive flex flex-col gap-4 transition-colors ${
+                  expanded
+                    ? 'border-[#2B6BF3]/40 dark:border-blue-500/40'
+                    : 'border-slate-200/75 dark:border-slate-800/90'
+                }`}
+              >
+                <button
+                  type="button"
+                  aria-expanded={expanded}
+                  onClick={() => setExpandedMomentId(expanded ? null : moment.id)}
+                  className="text-left space-y-2.5 w-full group"
+                >
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                      {moment.isUser ? `Your note · ${moment.tag}` : moment.tag}
+                    </span>
+                    <ChevronDown
+                      className={`w-4 h-4 text-slate-400 group-hover:text-slate-600 dark:group-hover:text-slate-200 transition-transform duration-200 ${
+                        expanded ? 'rotate-180 text-[#2B6BF3]' : ''
+                      }`}
+                    />
+                  </div>
+                  <p className="text-[15px] font-medium text-slate-800 dark:text-slate-100 leading-relaxed">
+                    &ldquo;{moment.text}&rdquo;
+                  </p>
+                </button>
+
+                {expanded && (
+                  <div className="rounded-2xl bg-slate-50/90 dark:bg-slate-800/60 border border-slate-100 dark:border-slate-700/70 p-3.5 space-y-2.5">
+                    <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
+                      {moment.note}
+                    </p>
+                    <div className="flex flex-wrap items-center gap-3 text-xs font-semibold">
+                      <button
+                        type="button"
+                        onClick={() => onTalkNow(moment.concern)}
+                        className="text-[#2B6BF3] hover:underline inline-flex items-center gap-1"
+                      >
+                        Talk it through <ArrowUpRight className="w-3.5 h-3.5" />
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => onOpenWellbeing(undefined, 'checkin')}
+                        className="text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:underline"
+                      >
+                        Jot a note
+                      </button>
+                    </div>
+                  </div>
+                )}
+
+                <div className="flex items-center justify-between pt-3 border-t border-slate-100 dark:border-slate-800 mt-auto">
+                  <span className="text-[11px] text-slate-400">
+                    {active ? 'Marked as relatable' : 'Tap card for a perspective'}
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => toggleMoment(moment.id)}
+                    aria-pressed={active}
+                    className={`inline-flex items-center gap-1.5 min-h-[34px] px-3.5 py-1 rounded-full text-xs font-semibold border transition-colors shrink-0 ${
+                      active
+                        ? 'bg-emerald-50 dark:bg-emerald-950/50 border-emerald-200 dark:border-emerald-800 text-emerald-700 dark:text-emerald-300'
+                        : 'bg-slate-50 dark:bg-slate-800/70 border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:border-slate-300 dark:hover:border-slate-600'
+                    }`}
+                  >
+                    {active && <Check className="w-3.5 h-3.5" />}
+                    {active ? 'Same here' : 'Me too'}
+                  </button>
+                </div>
+              </article>
+            );
+          })}
+        </div>
+      </section>
+
+      {/* Featured Human Professionals */}
       <section className="space-y-4">
         <div className="flex flex-wrap items-end justify-between gap-2">
           <div>
             <h2 className="text-xl sm:text-2xl font-bold text-slate-900 dark:text-white">
-              Meet Real Professionals
+              Meet Real People Who Listen
             </h2>
             <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-0.5">
-              Choose a licensed person who speaks your language and fits your pace.
+              Verified professionals who speak your language and meet you right where you are.
             </p>
           </div>
           <button
@@ -292,7 +582,7 @@ export const HomeView: React.FC<HomeViewProps> = ({
             onClick={onOpenFindCare}
             className="text-xs font-semibold text-[#2B6BF3] hover:underline whitespace-nowrap"
           >
-            View full directory
+            View everyone
           </button>
         </div>
 
@@ -383,10 +673,10 @@ export const HomeView: React.FC<HomeViewProps> = ({
           <div className="flex items-center justify-between gap-2">
             <div>
               <p className="text-xs font-medium text-slate-500 dark:text-slate-400">
-                Your Next Human Session
+                Your Next Conversation
               </p>
               <h2 className="text-lg font-bold text-slate-900 dark:text-white mt-0.5">
-                {upcomingAppt ? upcomingAppt.clinicianName : 'No upcoming appointment yet'}
+                {upcomingAppt ? upcomingAppt.clinicianName : 'No conversation scheduled yet'}
               </h2>
             </div>
             <button
@@ -467,10 +757,10 @@ export const HomeView: React.FC<HomeViewProps> = ({
           <div className="flex items-center justify-between gap-2">
             <div>
               <p className="text-xs font-medium text-slate-600 dark:text-slate-300">
-                Private Journal &amp; Care Plan
+                Everyday Notes &amp; Little Steps
               </p>
               <h2 className="text-xl font-bold text-slate-900 dark:text-white mt-0.5 font-serif-editorial italic">
-                How are you feeling today?
+                How&apos;s your day going?
               </h2>
             </div>
             <button
@@ -558,10 +848,10 @@ export const HomeView: React.FC<HomeViewProps> = ({
         <div className="flex flex-wrap items-end justify-between gap-2">
           <div>
             <h2 className="text-xl sm:text-2xl font-bold text-slate-900 dark:text-white">
-              Self-Guided Wellbeing Guides
+              Everyday Guides
             </h2>
             <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-0.5">
-              Practical reading written for everyday stress, sleep, digital pressure, and emotions.
+              Easy, practical reads for busy weeks, better rest, and feeling grounded.
             </p>
           </div>
           <button
@@ -599,18 +889,18 @@ export const HomeView: React.FC<HomeViewProps> = ({
       <section aria-label="Care standards and member experiences" className="grid grid-cols-1 md:grid-cols-2 gap-5">
         <figure className="rounded-[1.75rem] bg-white dark:bg-slate-900 border border-slate-200/70 dark:border-slate-800 p-6 space-y-2 aven-card">
           <blockquote className="text-sm text-slate-700 dark:text-slate-200 leading-relaxed">
-            &ldquo;Talking to a real therapist who actually takes student rates—and knowing my notes stay private until I share them—made booking my first session feel calm.&rdquo;
+            &ldquo;It felt like sitting down for a calm, honest chat rather than walking into a clinic. I left feeling lighter and way more like myself.&rdquo;
           </blockquote>
           <figcaption className="text-xs text-slate-500 dark:text-slate-400 font-medium">
-            Maya K., Graduate Student · Online Care Member
+            Maya K., Graduate Student
           </figcaption>
         </figure>
         <figure className="rounded-[1.75rem] bg-white dark:bg-slate-900 border border-slate-200/70 dark:border-slate-800 p-6 space-y-2 aven-card">
           <blockquote className="text-sm text-slate-700 dark:text-slate-200 leading-relaxed">
-            &ldquo;Verified board licenses, clear guardian consent safeguards, and easy rescheduling made getting real human support for our teenager simple.&rdquo;
+            &ldquo;Everything here feels normal, welcoming, and respectful. Knowing real people are behind every conversation made all the difference.&rdquo;
           </blockquote>
           <figcaption className="text-xs text-slate-500 dark:text-slate-400 font-medium">
-            David &amp; Priya R., Parents · Family Care Members
+            David &amp; Priya R., Parents
           </figcaption>
         </figure>
       </section>

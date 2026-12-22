@@ -259,7 +259,7 @@ export const AppointmentsView: React.FC<AppointmentsViewProps> = ({
             className="inline-flex items-center gap-1.5 min-h-[40px] px-4 py-1.5 rounded-full bg-rose-50/70 dark:bg-rose-950/30 border border-rose-200/80 dark:border-rose-800/60 text-xs font-semibold text-rose-700 dark:text-rose-300 hover:bg-rose-100/80 dark:hover:bg-rose-950/60 transition-colors"
           >
             <AlertCircle className="w-3.5 h-3.5" />
-            Urgent Support
+            Need Help Now
           </button>
         </div>
       </div>

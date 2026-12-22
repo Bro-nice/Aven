@@ -169,7 +169,7 @@ export const WellbeingView: React.FC<WellbeingViewProps> = ({
             My Wellbeing
           </h1>
           <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-0.5">
-            Your private journal, clinician-guided care plan, and practical self-guided reading.
+            A cozy spot for daily check-ins, little wins, and simple everyday guides.
           </p>
         </div>
 
@@ -206,10 +206,13 @@ export const WellbeingView: React.FC<WellbeingViewProps> = ({
           <div className="lg:col-span-7 rounded-[2rem] aven-pastel-mist border border-white/80 dark:border-slate-800 p-6 sm:p-8 aven-card space-y-6">
             <div>
               <h2 className="text-2xl sm:text-3xl font-serif-editorial italic text-slate-900 dark:text-white">
-                How are you feeling today?
+                How&apos;s your day going?
               </h2>
               <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300 mt-1">
-                Write for yourself or share a note directly with your licensed clinician before your next session.
+                Every kind of day belongs here—good, quiet, busy, or messy. Write for yourself, or share a note with someone you trust whenever you want.
+              </p>
+              <p className="text-xs text-slate-500 dark:text-slate-400 mt-2 rounded-xl bg-white/65 dark:bg-slate-900/50 border border-white/80 dark:border-slate-800 px-3.5 py-2">
+                Friendly reminder: millions of people have a tired morning or a loud mind today. You&apos;re right in good company.
               </p>
             </div>
 
@@ -347,17 +350,17 @@ export const WellbeingView: React.FC<WellbeingViewProps> = ({
           <div className="lg:col-span-5 space-y-4">
             <div className="flex items-center justify-between">
               <h3 className="text-base font-bold text-slate-900 dark:text-white">
-                Your Reflections ({journalEntries.length})
+                Your Notes ({journalEntries.length})
               </h3>
               <span className="text-xs text-slate-500 dark:text-slate-400">
-                Human-only sharing
+                Always your choice
               </span>
             </div>
 
             {journalEntries.length === 0 ? (
               <div className="rounded-[1.75rem] bg-white dark:bg-slate-900 border border-slate-200/70 dark:border-slate-800 p-8 text-center space-y-3 aven-card">
                 <p className="text-sm text-slate-600 dark:text-slate-300">
-                  No reflections saved yet. Write a quick note whenever it helps you prepare for a session.
+                  No notes yet—feel free to save a tiny win, a random thought, or anything you&apos;d like to remember.
                 </p>
               </div>
             ) : (

@@ -307,11 +307,11 @@ export const FindCareView: React.FC<FindCareViewProps> = ({
       {/* Header & Mode Switch */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl sm:text-3xl font-bold text-slate-900 dark:text-white">
-            Find a Verified Professional
+          <h1 className="text-2xl sm:text-[28px] font-bold tracking-tight text-slate-900 dark:text-white">
+            Talk with Real People
           </h1>
-          <p className="text-sm text-slate-500 dark:text-slate-400 mt-0.5">
-            Every clinician is license-verified and ranked strictly by clinical fit—never paid promotion.
+          <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-0.5">
+            License-verified professionals who listen warmly and meet you right where you are—never paid promotion.
           </p>
         </div>
 
