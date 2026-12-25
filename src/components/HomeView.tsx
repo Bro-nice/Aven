@@ -25,6 +25,7 @@ import type {
   WellbeingModule,
 } from '../lib/types';
 import type { SafeguardingPolicy } from '../lib/safeguarding';
+import { BreathingWidget } from './BreathingWidget';
 
 interface HomeViewProps {
   patient: PatientProfile;
@@ -565,6 +566,9 @@ export const HomeView: React.FC<HomeViewProps> = ({
           })}
         </div>
       </section>
+
+      {/* Interactive 4-7-8 Calm-Down Breathing Break */}
+      <BreathingWidget />
 
       {/* Featured Human Professionals */}
       <section className="space-y-4">

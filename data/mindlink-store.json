@@ -1146,6 +1146,39 @@
       "resourceId": "patient_chloe",
       "allowed": true,
       "reason": "Cookie consent recorded (essential_only) at 2026-12-22T15:11:25.614Z."
+    },
+    {
+      "id": "aud_1798222667874_07ejc",
+      "timestamp": "2026-12-25T18:17:47.874Z",
+      "actorRole": "patient",
+      "actorId": "patient_chloe",
+      "action": "RECORD_PRIVACY_CONSENT",
+      "resourceType": "auth",
+      "resourceId": "patient_chloe",
+      "allowed": true,
+      "reason": "Cookie consent recorded (essential_only) at 2026-12-25T18:17:47.871Z."
+    },
+    {
+      "id": "aud_1798222818195_30knb",
+      "timestamp": "2026-12-25T18:20:18.195Z",
+      "actorRole": "patient",
+      "actorId": "patient_chloe",
+      "action": "RECORD_PRIVACY_CONSENT",
+      "resourceType": "auth",
+      "resourceId": "patient_chloe",
+      "allowed": true,
+      "reason": "Cookie consent recorded (essential_only) at 2026-12-25T18:20:18.194Z."
+    },
+    {
+      "id": "aud_1798222967412_4l8wg",
+      "timestamp": "2026-12-25T18:22:47.412Z",
+      "actorRole": "patient",
+      "actorId": "patient_chloe",
+      "action": "RECORD_PRIVACY_CONSENT",
+      "resourceType": "auth",
+      "resourceId": "patient_chloe",
+      "allowed": true,
+      "reason": "Cookie consent recorded (essential_only) at 2026-12-25T18:22:47.411Z."
     }
   ],
   "savedResourceIds": [
